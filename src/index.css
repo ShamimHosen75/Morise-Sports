@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Theme tokens. Values are RGB channels so Tailwind opacity modifiers work.
+ * Light = "pitch-side shop", Dark = "floodlit stadium". Brand colours are fixed in both.
+ * The hero, customizer stage and footer stay navy in both themes (stadium bands).
+ */
+@layer base {
+  :root,
+  [data-theme='light'] {
+    color-scheme: light;
+    --bg: 255 255 255;          /* page */
+    --surface: 243 245 247;     /* #F3F5F7 section / card wells */
+    --surface-2: 255 255 255;   /* raised card */
+    --fg: 16 24 32;             /* #101820 */
+    --muted: 86 101 122;        /* #56657A — AA on both white and #F3F5F7 */
+    --line: 226 232 240;        /* #E2E8F0 */
+    --accent: 7 21 38;          /* emphasis ink: navy on light (lime is never text on light) */
+    --link: 14 116 144;         /* #0E7490 cyan-ink, AA on white */
+    --danger: 220 38 38;
+    --success: 21 128 61;
+    --well-top: #eef2f6;
+    --well-bottom: #e3e9f0;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --bg: 7 21 38;              /* #071526 */
+    --surface: 13 35 64;        /* #0D2340 */
+    --surface-2: 18 45 79;      /* slightly lifted card */
+    --fg: 255 255 255;
+    --muted: 159 176 198;       /* #9FB0C6 */
+    --line: 39 61 92;
+    --accent: 198 255 50;       /* lime as ink on navy (15.5:1) */
+    --link: 0 207 234;          /* cyan on navy (9.7:1) */
+    --danger: 248 113 113;
+    --success: 74 222 128;
+    --well-top: #12305a;
+    --well-bottom: #0b2343;
+  }
+
+  fieldset { min-width: 0; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+  body {
+    @apply bg-bg font-body text-[15px] leading-normal text-fg antialiased;
+    transition: background-color .25s, color .25s;
+  }
+  :focus-visible {
+    outline: 3px solid #00cfea;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  h1, h2, h3, .display {
+    @apply font-display font-extrabold uppercase;
+    line-height: 0.95;
+  }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-page px-4 md:px-6 xl:px-8 2xl:max-w-wide; }
+  .eyebrow { @apply font-body text-[13px] font-bold uppercase tracking-[0.08em]; }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-btn px-5 text-[15px] font-bold transition duration-200 ease-ui disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-sm { @apply min-h-[40px] px-4 text-sm; }
+  .btn-primary { @apply btn bg-lime text-navy hover:bg-lime-hover active:translate-y-px; }
+  .btn-dark { @apply btn bg-navy text-white hover:bg-navy-raised dark:bg-white dark:text-navy dark:hover:bg-white/90; }
+  .btn-outline { @apply btn border-2 border-fg/80 text-fg hover:bg-fg hover:text-bg; }
+  .btn-outline-light { @apply btn border-2 border-white text-white hover:bg-white hover:text-navy; }
+  .btn-wa { @apply btn bg-wa text-navy hover:brightness-95; }
+  .btn-ghost { @apply btn min-h-[40px] px-3 text-fg hover:bg-fg/5; }
+  .icon-btn { @apply relative inline-flex h-11 w-11 items-center justify-center rounded-full text-current transition hover:bg-fg/10; }
+
+  .chip {
+    @apply inline-flex min-h-[44px] min-w-[48px] items-center justify-center rounded-chip border border-line bg-surface-2 px-3 text-sm font-bold text-fg transition hover:border-fg/60;
+  }
+  .chip[aria-pressed='true'], .chip[aria-checked='true'] { @apply border-navy bg-navy text-white dark:border-lime dark:bg-lime dark:text-navy; }
+  .chip:disabled { @apply cursor-not-allowed text-muted line-through opacity-60 hover:border-line; }
+
+  .opt {
+    @apply flex min-h-[48px] cursor-pointer items-center gap-3 rounded-opt border border-line bg-surface-2 px-4 py-3 text-sm font-semibold transition hover:border-fg/50;
+  }
+  .opt[aria-checked='true'], .opt:has(input:checked) { @apply border-navy ring-1 ring-navy dark:border-lime dark:ring-lime; }
+
+  .field-label { @apply mb-1.5 block text-sm font-bold; }
+  .field {
+    @apply block min-h-[48px] w-full rounded-btn border border-line bg-surface-2 px-3.5 text-[15px] text-fg placeholder:text-muted transition focus:border-cyan focus:outline-none focus:ring-2 focus:ring-cyan/40;
+  }
+  .field[aria-invalid='true'] { @apply border-danger ring-1 ring-danger/40; }
+  .field-error { @apply mt-1.5 text-[13px] font-semibold text-danger; }
+
+  .tag { @apply inline-flex items-center rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide; }
+  .tag-new { @apply tag bg-lime text-navy; }
+  .tag-3d { @apply tag bg-navy text-cyan ring-1 ring-cyan/40; }
+  .tag-neutral { @apply tag bg-fg/10 text-fg; }
+  .tag-sale { @apply tag bg-danger text-white; }
+  .tag-placeholder { @apply tag bg-[#FFF7D6] normal-case tracking-normal text-[#7A5B00]; }
+
+  .card { @apply rounded-card border border-line bg-surface-2; }
+  .image-well { background: linear-gradient(180deg, var(--well-top), var(--well-bottom)); }
+
+  .stadium-bg {
+    background:
+      radial-gradient(120% 80% at 70% 20%, #12345a 0%, rgba(18, 52, 90, 0) 60%),
+      #071526;
+  }
+  .prose-page h2 { @apply mb-3 mt-10 text-3xl; }
+  .prose-page h3 { @apply mb-2 mt-6 text-xl; }
+  .prose-page p, .prose-page li { @apply text-[15px] leading-relaxed text-fg/90; }
+  .prose-page ul { @apply ml-5 list-disc space-y-1.5; }
+  .prose-page a { @apply font-semibold text-link underline underline-offset-2; }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .text-balance { text-wrap: balance; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3%) rotate(-1.5deg); }
+}
+.animate-float { animation: float 6s ease-in-out infinite; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.animate-pop { animation: pop .3s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.animate-rise { animation: rise .25s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade { animation: fade-in .2s ease-out both; }
+@keyframes slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
+.animate-drawer-right { animation: slide-in-right .25s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: none; } }
+.animate-drawer-left { animation: slide-in-left .25s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
+.animate-sheet { animation: slide-up .25s cubic-bezier(.2,.8,.2,1) both; }

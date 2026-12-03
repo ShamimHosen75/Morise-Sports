@@ -1,6 +1,6 @@
 # Design Approval
 
-**Design approval status: PENDING**
+**Design approval status: APPROVED (2026-12-03)** · Backend: Option A · Themes: light and dark
 Version: v0.1 · Presented: 2026-12-03
 
 Development is locked until the owner sends exactly: **APPROVED — START DEVELOPMENT**. Revision requests, feedback or silence are not approval.
@@ -36,3 +36,4 @@ Order tracking, account, login (Option B screens), content pages (About, Contact
 | Date | Version | Decision | By |
 |---|---|---|---|
 | 2026-12-03 | v0.1 | Presented, PENDING | — |
+| 2026-12-03 | v0.1 | Approved for development: "Do it main site develop" + "Option A - light and dark both theme" | Owner |
