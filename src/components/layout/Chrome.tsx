@@ -23,7 +23,6 @@ export const TopBar = () => (
     <p className="container-page py-2 text-center text-[13px] font-bold">
       <span className="md:hidden">Name &amp; number printing · Cash on Delivery</span>
       <span className="hidden md:inline">Name &amp; number printing on selected jerseys · Cash on Delivery across Bangladesh</span>
-      {STORE.catalogIsSample && <span className="ml-2 hidden rounded bg-navy/10 px-1.5 py-0.5 text-[11px] font-extrabold md:inline">Preview store: sample products &amp; prices</span>}
     </p>
   </div>
 );
