@@ -13,8 +13,10 @@ import { OffersPage, WishlistPage } from './pages/ShopPages';
 import { AboutPage, ContactPage, DeliveryPage, FaqPage, NotFound, PrivacyPage, QualityGuidePage, ReturnsPage, SizeGuidePage, TermsPage } from './pages/ContentPages';
 
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, state } = useLocation();
+  const keep = Boolean((state as { keepScroll?: boolean } | null)?.keepScroll);
+  // Switching kit (Home / Away / Third) on a product page keeps the shopper where they are.
+  useEffect(() => { if (!keep) window.scrollTo(0, 0); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 };
 

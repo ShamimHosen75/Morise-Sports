@@ -13,6 +13,12 @@
 - **Note:** the jerseys show club and national-team crests and sponsor marks that belong to their
   respective owners. The owner is responsible for having the right to sell and show those products.
 
+## Player Version 26/27 kit photos (Real Madrid, FC Barcelona)
+
+- **Source:** 16 photos the owner uploaded to the project on 2026-12-03 for these products (Home / Away /
+  Third kits, front, back and crest close-ups). Converted to WebP and stored in `public/products/kits/`.
+- **Rule:** same no-people rule as above; all 16 were checked by eye and show only the jerseys.
+
 ## Other assets
 
 - Logo and favicon: supplied by the owner, used unchanged.
