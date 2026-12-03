@@ -70,6 +70,8 @@ export interface Product {
   isNew?: boolean;
   jersey?: JerseyDesign;
   item?: ItemDesign;
+  /** Real product photo (front view), served from /public. Falls back to drawn art when absent. */
+  photo?: string;
   description: string;
   details: string[];
 }
