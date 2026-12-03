@@ -39,16 +39,25 @@ interface Props {
   className?: string;
   alt?: string;
   eager?: boolean;
+  /** Always use the drawn illustration (e.g. the 3D hero poster), even when a photo exists. */
+  drawn?: boolean;
 }
 
-/** Product image drawn from the product's colours (see jerseyArt.ts for why). */
-export const ProductArt = ({ product, side = 'front', sleeve, size = 600, print, className, alt, eager }: Props) => {
+/** Product image: the real photo when one exists (front, unprinted), otherwise drawn from the product's colours. */
+export const ProductArt = ({ product, side = 'front', sleeve, size = 600, print, className, alt, eager, drawn }: Props) => {
   const ready = useFontsReady();
   const [src, setSrc] = useState('');
   const sl = sleeve ?? product.sleeves?.[0] ?? 'half';
   useEffect(() => {
+    if (product.photo && side === 'front' && !print && !drawn) return;
     setSrc(render(product, side, sl, size, print));
-  }, [product, side, sl, size, print, ready]);
+  }, [product, side, sl, size, print, ready, drawn]);
+  const usePhoto = Boolean(product.photo) && side === 'front' && !print && !drawn;
+  if (usePhoto) {
+    return (
+      <img src={product.photo} alt={alt ?? product.name} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className={cn('h-full w-full object-contain', className)} />
+    );
+  }
   const label = alt ?? `${product.name}, ${side} view illustration`;
   return src ? (
     <img src={src} alt={label} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className={cn('h-full w-full object-contain', className)} />

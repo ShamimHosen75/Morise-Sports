@@ -71,7 +71,7 @@ export const Hero = () => {
           <div className={cn('absolute inset-0 grid place-items-center transition-opacity duration-700 lg:left-[46%] lg:pb-24', ready ? 'opacity-0' : 'opacity-100')} aria-hidden={ready}>
             <div aria-hidden className="absolute bottom-[8%] left-1/2 h-8 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/40 blur-xl" />
             <div className={cn('h-[86%] w-[86%] max-w-[520px]', !still && 'animate-float')}>
-              <ProductArt key={p.id} product={p} size={720} eager alt={`${p.name}`} />
+              <ProductArt key={p.id} product={p} size={720} eager drawn alt={`${p.name}`} />
             </div>
           </div>
           {load3D && (

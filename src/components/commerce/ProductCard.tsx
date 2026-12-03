@@ -52,7 +52,7 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
     >
       <Link to={`/product/${product.slug}`} className="image-well relative block aspect-square overflow-hidden rounded-card" aria-label={product.name}>
         <div className={cn('absolute inset-[8%] transition-transform duration-300 ease-ui', hover && 'scale-105')}>
-          <ProductArt product={product} side={hover && product.type === 'jersey' ? 'back' : 'front'} size={480}
+          <ProductArt product={product} side={hover && product.type === 'jersey' && !product.photo ? 'back' : 'front'} size={480}
             print={product.type === 'jersey' && hover ? { name: 'MORISE', number: '10', fontFamily: '"Barlow Condensed", Impact, sans-serif', fontWeight: 800, color: '#FFFFFF' } : undefined} alt="" />
         </div>
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">

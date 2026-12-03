@@ -1,26 +1,32 @@
 /**
  * SAMPLE CATALOGUE (Option A: products live in code).
  *
- * ⚠️ Prices, stock and descriptions here are demo values, not confirmed by the owner.
- * Product images are drawn procedurally from the colours below (no team crests, sponsor
- * logos or competitor photos are used). Replace with authorised photography and verified
- * product facts before launch. `regularPrice` is only set where a real regular price exists.
+ * Football jerseys p01–p15 and p24–p29 are the owner's Jersey Freak BD range (names and prices
+ * copied from jerseyfreakbd.com on 2026-12-03; the owner authorised using that site's content).
+ * Their photos come from `photos.generated.ts` (see scripts/fetch-photos.mjs and
+ * docs/ASSET_LICENSES.md); until a photo is downloaded the product is drawn from the colours below,
+ * which also drive the 3D jersey. Retro, cricket, Morise originals and accessories are still
+ * sample products. `regularPrice` is only set where a real regular price exists.
  */
 import type { Combo, JerseyDesign, Product, SizeOption, Team } from '../types';
+import { PHOTOS } from './photos.generated';
 
 export const TEAMS: Team[] = [
   { slug: 'real-madrid', name: 'Real Madrid', short: 'RMA', kind: 'club', sport: 'football', league: 'La Liga', colors: ['#FFFFFF', '#C9A13B'] },
   { slug: 'barcelona', name: 'FC Barcelona', short: 'FCB', kind: 'club', sport: 'football', league: 'La Liga', colors: ['#A50044', '#004D98'] },
   { slug: 'manchester-united', name: 'Manchester United', short: 'MUN', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#DA291C', '#111111'] },
   { slug: 'liverpool', name: 'Liverpool', short: 'LIV', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#C8102E', '#00B2A9'] },
-  { slug: 'arsenal', name: 'Arsenal', short: 'ARS', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#EF0107', '#FFFFFF'] },
-  { slug: 'manchester-city', name: 'Manchester City', short: 'MCI', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#6CABDD', '#1C2C5B'] },
   { slug: 'ac-milan', name: 'AC Milan', short: 'ACM', kind: 'club', sport: 'football', league: 'Serie A', colors: ['#FB090B', '#111111'] },
-  { slug: 'bayern', name: 'Bayern Munich', short: 'FCB', kind: 'club', sport: 'football', league: 'Bundesliga', colors: ['#DC052D', '#0066B2'] },
+  { slug: 'al-ittihad', name: 'Al-Ittihad', short: 'ITT', kind: 'club', sport: 'football', league: 'Saudi Pro League', colors: ['#F2C500', '#111111'] },
+  { slug: 'river-plate', name: 'River Plate', short: 'RIV', kind: 'club', sport: 'football', league: 'Liga Argentina', colors: ['#FFFFFF', '#E30613'] },
+  { slug: 'sheffield-united', name: 'Sheffield United', short: 'SHU', kind: 'club', sport: 'football', league: 'Championship', colors: ['#EE2737', '#FFFFFF'] },
   { slug: 'argentina', name: 'Argentina', short: 'ARG', kind: 'nation', sport: 'football', colors: ['#75AADB', '#FFFFFF'] },
   { slug: 'brazil', name: 'Brazil', short: 'BRA', kind: 'nation', sport: 'football', colors: ['#FFDF00', '#009C3B'] },
   { slug: 'portugal', name: 'Portugal', short: 'POR', kind: 'nation', sport: 'football', colors: ['#C8102E', '#046A38'] },
   { slug: 'germany', name: 'Germany', short: 'GER', kind: 'nation', sport: 'football', colors: ['#FFFFFF', '#111111'] },
+  { slug: 'spain', name: 'Spain', short: 'ESP', kind: 'nation', sport: 'football', colors: ['#C60B1E', '#FFC400'] },
+  { slug: 'morocco', name: 'Morocco', short: 'MAR', kind: 'nation', sport: 'football', colors: ['#C1272D', '#006233'] },
+  { slug: 'canada', name: 'Canada', short: 'CAN', kind: 'nation', sport: 'football', colors: ['#D80621', '#FFFFFF'] },
   { slug: 'bangladesh-cricket', name: 'Bangladesh', short: 'BAN', kind: 'nation', sport: 'cricket', colors: ['#006A4E', '#F42A41'] },
 ];
 
@@ -60,39 +66,51 @@ const jersey = (
 };
 
 export const PRODUCTS: Product[] = [
-  // Football clubs
-  jersey({ id: 'p01', slug: 'real-madrid-home-26-27-player', name: 'Real Madrid Home Jersey 26/27', sport: 'football', team: 'real-madrid', edition: 'player', kit: 'home', season: '26/27', price: 1290, isNew: true,
-    jersey: { base: '#F7F7F5', secondary: '#E9E6DC', trim: '#C9A13B', pattern: 'plain', collar: 'crew' } }),
-  jersey({ id: 'p02', slug: 'barcelona-home-26-27-fan', name: 'Barcelona Home Jersey 26/27', sport: 'football', team: 'barcelona', edition: 'fan', kit: 'home', season: '26/27', price: 990, isNew: true,
-    jersey: { base: '#A50044', secondary: '#1B3D8F', trim: '#EDBB00', pattern: 'stripes', collar: 'crew' } }),
-  jersey({ id: 'p03', slug: 'manchester-united-home-26-27-player', name: 'Manchester United Home Jersey 26/27', sport: 'football', team: 'manchester-united', edition: 'player', kit: 'home', season: '26/27', price: 1290,
-    jersey: { base: '#D11A1A', secondary: '#B01414', trim: '#111111', pattern: 'pinstripe', collar: 'polo' }, sizes: withOut(ADULT, ['S']) }),
-  jersey({ id: 'p04', slug: 'liverpool-home-26-27-fan', name: 'Liverpool Home Jersey 26/27', sport: 'football', team: 'liverpool', edition: 'fan', kit: 'home', season: '26/27', price: 990,
-    jersey: { base: '#C8102E', secondary: '#A30D25', trim: '#00B2A9', pattern: 'shoulders', collar: 'v' } }),
-  jersey({ id: 'p05', slug: 'arsenal-home-26-27-fan', name: 'Arsenal Home Jersey 26/27', sport: 'football', team: 'arsenal', edition: 'fan', kit: 'home', season: '26/27', price: 990,
-    jersey: { base: '#EF0107', secondary: '#FFFFFF', trim: '#063672', pattern: 'shoulders', collar: 'crew' } }),
-  jersey({ id: 'p06', slug: 'manchester-city-home-26-27-player', name: 'Manchester City Home Jersey 26/27', sport: 'football', team: 'manchester-city', edition: 'player', kit: 'home', season: '26/27', price: 1290,
-    jersey: { base: '#6CABDD', secondary: '#5C9BCB', trim: '#1C2C5B', pattern: 'plain', collar: 'v' } }),
-  jersey({ id: 'p07', slug: 'ac-milan-home-26-27-fan', name: 'AC Milan Home Jersey 26/27', sport: 'football', team: 'ac-milan', edition: 'fan', kit: 'home', season: '26/27', price: 990,
+  // Football clubs (Jersey Freak BD range: names and prices from jerseyfreakbd.com, 2026-12-03)
+  jersey({ id: 'p01', slug: 'real-madrid-away-26-27-player-full', name: 'Real Madrid 26/27 Away Jersey Full Sleeve - Player Edition', sport: 'football', team: 'real-madrid', edition: 'player', kit: 'away', season: '26/27', price: 1290, isNew: true, sleeves: ['full'],
+    jersey: { base: '#1E2A52', secondary: '#2B3A6B', trim: '#C9A13B', pattern: 'plain', collar: 'v' } }),
+  jersey({ id: 'p02', slug: 'barcelona-away-25-26-fan', name: 'Barcelona Away 2025/26 Jersey Fan Edition', sport: 'football', team: 'barcelona', edition: 'fan', kit: 'away', season: '25/26', price: 850, sleeves: ['half'],
+    jersey: { base: '#E9E2D0', secondary: '#D8CFB8', trim: '#A50044', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p03', slug: 'manchester-united-home-25-26-fan', name: 'Manchester United 25-26 Home Fan Half', sport: 'football', team: 'manchester-united', edition: 'fan', kit: 'home', season: '25/26', price: 850, sleeves: ['half'],
+    jersey: { base: '#D11A1A', secondary: '#B01414', trim: '#FFFFFF', pattern: 'plain', collar: 'polo' } }),
+  jersey({ id: 'p04', slug: 'liverpool-away-25-26-fan', name: 'Liverpool Away 25-26 Fan Half', sport: 'football', team: 'liverpool', edition: 'fan', kit: 'away', season: '25/26', price: 850, sleeves: ['half'],
+    jersey: { base: '#F4F4F0', secondary: '#E3E3DD', trim: '#C8102E', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p05', slug: 'manchester-united-third-25-26-player', name: 'Manchester United 25-26 Third Player Half', sport: 'football', team: 'manchester-united', edition: 'player', kit: 'third', season: '25/26', price: 1150, sleeves: ['half'],
+    jersey: { base: '#F2EFE6', secondary: '#E2DED2', trim: '#111111', pattern: 'pinstripe', collar: 'crew' } }),
+  jersey({ id: 'p06', slug: 'real-madrid-black-concept-25-26-player', name: 'Real Madrid 25-26 Black Concept Player Edition Half', sport: 'football', team: 'real-madrid', edition: 'player', kit: 'special', season: '25/26', price: 1150, sleeves: ['half'],
+    jersey: { base: '#111111', secondary: '#1C1C1C', trim: '#C9A13B', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p07', slug: 'ac-milan-home-26-27-player', name: 'AC Milan 26-27 Home Kit Player Half Sleeve Jersey', sport: 'football', team: 'ac-milan', edition: 'player', kit: 'home', season: '26/27', price: 1150, isNew: true, sleeves: ['half'],
     jersey: { base: '#FB090B', secondary: '#111111', trim: '#111111', pattern: 'stripes', collar: 'crew' } }),
-  jersey({ id: 'p08', slug: 'bayern-home-26-27-fan', name: 'Bayern Munich Home Jersey 26/27', sport: 'football', team: 'bayern', edition: 'fan', kit: 'home', season: '26/27', price: 990,
-    jersey: { base: '#DC052D', secondary: '#B8001F', trim: '#FFFFFF', pattern: 'chevron', collar: 'crew' }, sizes: withOut(ADULT, ['XXL']) }),
-  jersey({ id: 'p09', slug: 'real-madrid-away-26-27-fan', name: 'Real Madrid Away Jersey 26/27', sport: 'football', team: 'real-madrid', edition: 'fan', kit: 'away', season: '26/27', price: 990,
-    jersey: { base: '#1E2A52', secondary: '#2B3A6B', trim: '#C9A13B', pattern: 'halves', collar: 'v' } }),
-  jersey({ id: 'p10', slug: 'liverpool-third-26-27-player', name: 'Liverpool Third Jersey 26/27', sport: 'football', team: 'liverpool', edition: 'player', kit: 'third', season: '26/27', price: 1290, isNew: true,
-    jersey: { base: '#0B1E2E', secondary: '#123247', trim: '#00B2A9', pattern: 'sash', collar: 'crew' } }),
+  jersey({ id: 'p08', slug: 'ac-milan-away-26-27-player', name: 'AC Milan 2026/27 Away Kit Player Version', sport: 'football', team: 'ac-milan', edition: 'player', kit: 'away', season: '26/27', price: 1150, isNew: true, sleeves: ['half'],
+    jersey: { base: '#F7F7F5', secondary: '#E9E9E4', trim: '#FB090B', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p09', slug: 'al-ittihad-anniversary-25-26-player', name: 'Al-Ittihad FC 2025/26 Anniversary Player Version', sport: 'football', team: 'al-ittihad', edition: 'player', kit: 'special', season: '25/26', price: 1150, sleeves: ['half'],
+    jersey: { base: '#111111', secondary: '#F2C500', trim: '#F2C500', pattern: 'stripes', collar: 'crew' } }),
+  jersey({ id: 'p10', slug: 'river-plate-25-26-player', name: 'River Plate 2025/26 Player Kit Half', sport: 'football', team: 'river-plate', edition: 'player', kit: 'away', season: '25/26', price: 1150, sleeves: ['half'],
+    jersey: { base: '#F7F7F5', secondary: '#E30613', trim: '#111111', pattern: 'sash', collar: 'crew' } }),
+  jersey({ id: 'p24', slug: 'sheffield-united-home-24-25-fan', name: 'Sheffield United 24-25 Home Fan Half', sport: 'football', team: 'sheffield-united', edition: 'fan', kit: 'home', season: '24/25', price: 850, sleeves: ['half'],
+    jersey: { base: '#EE2737', secondary: '#FFFFFF', trim: '#111111', pattern: 'stripes', collar: 'crew' } }),
 
-  // Nations
-  jersey({ id: 'p11', slug: 'argentina-home-26-fan', name: 'Argentina Home Jersey 2026', sport: 'football', team: 'argentina', edition: 'fan', kit: 'home', season: '2026', price: 1090, isNew: true,
+  // Nations (World Cup 2026)
+  jersey({ id: 'p11', slug: 'argentina-home-26-player', name: 'Argentina 2026 World Cup Home Kit Player Version Half', sport: 'football', team: 'argentina', edition: 'player', kit: 'home', season: '2026', price: 1190, isNew: true, sleeves: ['half'],
     jersey: { base: '#FFFFFF', secondary: '#75AADB', trim: '#111111', pattern: 'stripes', collar: 'crew' } }),
-  jersey({ id: 'p12', slug: 'brazil-home-26-player', name: 'Brazil Home Jersey 2026', sport: 'football', team: 'brazil', edition: 'player', kit: 'home', season: '2026', price: 1290,
-    jersey: { base: '#FFDF00', secondary: '#F4CF00', trim: '#009C3B', pattern: 'plain', collar: 'v' } }),
-  jersey({ id: 'p13', slug: 'portugal-home-26-fan', name: 'Portugal Home Jersey 2026', sport: 'football', team: 'portugal', edition: 'fan', kit: 'home', season: '2026', price: 1090,
-    jersey: { base: '#C8102E', secondary: '#046A38', trim: '#FFD100', pattern: 'halves', collar: 'polo' } }),
-  jersey({ id: 'p14', slug: 'germany-home-26-fan', name: 'Germany Home Jersey 2026', sport: 'football', team: 'germany', edition: 'fan', kit: 'home', season: '2026', price: 1090,
-    jersey: { base: '#FFFFFF', secondary: '#111111', trim: '#DD0000', pattern: 'chevron', collar: 'crew' } }),
-  jersey({ id: 'p15', slug: 'argentina-home-26-kids', name: 'Argentina Home Kids Jersey 2026', sport: 'football', team: 'argentina', edition: 'kids', kit: 'home', season: '2026', price: 790, sizes: KIDS, sleeves: ['half'],
+  jersey({ id: 'p12', slug: 'brazil-away-26-player', name: 'Brazil World Cup 2026 Away Kit Player Edition', sport: 'football', team: 'brazil', edition: 'player', kit: 'away', season: '2026', price: 1190, isNew: true, sleeves: ['half'],
+    jersey: { base: '#0B3D91', secondary: '#0A3480', trim: '#FFDF00', pattern: 'plain', collar: 'v' } }),
+  jersey({ id: 'p13', slug: 'portugal-home-26-player', name: 'Portugal World Cup 2026 Home Kit Player Edition', sport: 'football', team: 'portugal', edition: 'player', kit: 'home', season: '2026', price: 1190, sleeves: ['half'],
+    jersey: { base: '#C8102E', secondary: '#046A38', trim: '#FFD100', pattern: 'plain', collar: 'polo' } }),
+  jersey({ id: 'p14', slug: 'germany-away-26-player-full', name: 'Germany World Cup 2026 Away Kit Player Edition Full Sleeve', sport: 'football', team: 'germany', edition: 'player', kit: 'away', season: '2026', price: 1290, sleeves: ['full'],
+    jersey: { base: '#111111', secondary: '#1C1C1C', trim: '#DD0000', pattern: 'chevron', collar: 'crew' } }),
+  jersey({ id: 'p25', slug: 'argentina-terrace-icons-26-player', name: 'Argentina Terrace Icons Kit WC-26 Player Version Half', sport: 'football', team: 'argentina', edition: 'player', kit: 'away', season: '2026', price: 1190, sleeves: ['half'],
+    jersey: { base: '#1B2A4A', secondary: '#75AADB', trim: '#FFFFFF', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p26', slug: 'spain-home-26-champion', name: 'Spain World Cup Home Kit 2026 Champion Jersey', sport: 'football', team: 'spain', edition: 'player', kit: 'home', season: '2026', price: 1190, sleeves: ['half'],
+    jersey: { base: '#C60B1E', secondary: '#A80919', trim: '#FFC400', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p27', slug: 'morocco-away-26', name: 'Morocco 2026 World Cup Away Jersey', sport: 'football', team: 'morocco', edition: 'player', kit: 'away', season: '2026', price: 1190, sleeves: ['half'],
+    jersey: { base: '#F7F7F5', secondary: '#E9E9E4', trim: '#C1272D', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p28', slug: 'canada-home-26-player', name: 'Canada 2026 World Cup Home Kit Player Half', sport: 'football', team: 'canada', edition: 'player', kit: 'home', season: '2026', price: 1190, sleeves: ['half'],
+    jersey: { base: '#D80621', secondary: '#B8051C', trim: '#FFFFFF', pattern: 'plain', collar: 'crew' } }),
+  jersey({ id: 'p15', slug: 'argentina-home-26-kids', name: 'Argentina World Cup 2026 Home Kit Kids', sport: 'football', team: 'argentina', edition: 'kids', kit: 'home', season: '2026', price: 950, sizes: KIDS, sleeves: ['half'],
     jersey: { base: '#FFFFFF', secondary: '#75AADB', trim: '#111111', pattern: 'stripes', collar: 'crew' } }),
+  jersey({ id: 'p29', slug: 'brazil-away-26-kids', name: 'Brazil World Cup 2026 Away Kit Kids', sport: 'football', team: 'brazil', edition: 'kids', kit: 'away', season: '2026', price: 950, sizes: KIDS, sleeves: ['half'],
+    jersey: { base: '#0B3D91', secondary: '#0A3480', trim: '#FFDF00', pattern: 'plain', collar: 'v' } }),
 
   // Retro
   jersey({ id: 'p16', slug: 'brazil-retro-1970', name: 'Brazil Retro 1970 Jersey', sport: 'football', team: 'brazil', edition: 'retro', kit: 'home', season: '1970', price: 1190, sleeves: ['half'],
@@ -138,6 +156,12 @@ export const PRODUCTS: Product[] = [
   { id: 'a09', slug: 'morise-tracksuit', name: 'Morise Tracksuit', type: 'tracksuit', sport: 'training', price: 1890, sizes: ADULT, customizable: false, has3D: false,
     item: { base: '#071526', secondary: '#00CFEA', trim: '#C6FF32' }, description: 'Zip jacket and tapered pants.', details: ['Sample product information.'] },
 ];
+
+// Attach downloaded photos (only those actually present in public/products/).
+for (const p of PRODUCTS) {
+  const photo = PHOTOS[p.id];
+  if (photo) p.photo = photo;
+}
 
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
 export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
