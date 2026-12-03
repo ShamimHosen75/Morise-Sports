@@ -37,6 +37,7 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
   const addToCart = useAddToCart();
   const team = teamBySlug(product.team);
   const allOut = product.sizes.every((s) => !s.inStock);
+  const hoverPhoto = product.gallery?.[1];
   const meta = [team?.name, product.edition && EDITION_LABEL[product.edition]].filter(Boolean).join(' · ');
 
   const quickAdd = (size: string) => {
@@ -52,10 +53,22 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
       onMouseLeave={() => { setHover(false); setPicking(false); }}
     >
       <Link to={`/product/${product.slug}`} className="image-well relative block aspect-square overflow-hidden rounded-card" aria-label={product.name}>
-        <div className={cn('absolute inset-[8%] transition-transform duration-300 ease-ui', hover && 'scale-105')}>
-          <ProductArt product={product} side={hover && product.type === 'jersey' && !product.photo ? 'back' : 'front'} size={480}
-            print={product.type === 'jersey' && hover ? { name: 'MORISE', number: '10', fontFamily: '"Barlow Condensed", Impact, sans-serif', fontWeight: 800, color: '#FFFFFF' } : undefined} alt="" />
-        </div>
+        {product.photo ? (
+          // Real photo: gentle zoom on hover, cross-fading to the second photo (usually the back) when there is one.
+          <div className={cn('absolute inset-[8%] transition-transform duration-300 ease-ui', hover && 'scale-105')}>
+            <img src={product.photo} alt="" width={480} height={480} loading="lazy" decoding="async" draggable={false}
+              className={cn('absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ease-ui', hover && hoverPhoto && 'opacity-0')} />
+            {hoverPhoto && (
+              <img src={hoverPhoto} alt="" width={480} height={480} loading="lazy" decoding="async" draggable={false}
+                className={cn('absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-300 ease-ui', hover && 'opacity-100')} />
+            )}
+          </div>
+        ) : (
+          <div className={cn('absolute inset-[8%] transition-transform duration-300 ease-ui', hover && 'scale-105')}>
+            <ProductArt product={product} side={hover && product.type === 'jersey' ? 'back' : 'front'} size={480}
+              print={product.type === 'jersey' && hover ? { name: 'MORISE', number: '10', fontFamily: '"Barlow Condensed", Impact, sans-serif', fontWeight: 800, color: '#FFFFFF' } : undefined} alt="" />
+          </div>
+        )}
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {product.isNew && <span className="tag-new">New</span>}
           {product.has3D && <span className="tag-3d">3D view</span>}
