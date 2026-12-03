@@ -11,6 +11,12 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { toProductWebp } from './lib/cutout.mjs';
+
+const keepBackground = async (raw, file) => {
+  await sharp(raw).resize(900, 900, { fit: 'cover' }).webp({ quality: 80 }).toFile(file);
+  return 1;
+};
 
 const BASE = 'https://admin.jerseyfreakbd.com/public/uploads/all/';
 
@@ -39,6 +45,16 @@ export const SOURCES = {
   p29: 'XKWLZqlPYc1b2yPed5v2ugrwIqnjDwP0dh0wmIwW.jpg', // Brazil 2026 Away Kids
 };
 
+/** Framed flyer photos: crop to the jersey before cutting out the background. */
+const FLYER = { left: 0.16, top: 0.12, width: 0.66, height: 0.72 };
+const CROP = { p03: FLYER, p05: FLYER, p06: FLYER, p24: FLYER };
+/** These renders put white jerseys on pure white, so only near-exact white counts as background. */
+const TOLERANCE = 6;
+/** The flyers have a soft gradient background and coloured jerseys, so a wider match is safe there. */
+const FLYER_TOLERANCE = 22;
+/** Photographed on a floor, not a plain background: kept as the full photo. */
+const KEEP_BACKGROUND = new Set(['p15', 'p29']);
+
 /** Ids whose photo shows a person or is unusable. Reviewed by eye. */
 const EXCLUDE = new Set([]);
 
@@ -56,11 +72,10 @@ for (const [id, file] of Object.entries(SOURCES)) {
   const raw = join(tmp, file);
   try {
     execFileSync('curl', ['-fsSL', '--retry', '3', '-o', raw, BASE + file]);
-    await sharp(raw)
-      .trim({ threshold: 12 })
-      .resize(SIZE, SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .webp({ quality: 80, alphaQuality: 90 })
-      .toFile(join(OUT, `${id}.webp`));
+    const removed = KEEP_BACKGROUND.has(id)
+      ? await keepBackground(raw, join(OUT, `${id}.webp`))
+      : await toProductWebp(raw, join(OUT, `${id}.webp`), SIZE, CROP[id], CROP[id] ? FLYER_TOLERANCE : TOLERANCE);
+    if (!removed) console.warn('background kept (not plain light):', id);
     done[id] = `/products/${id}.webp`;
     console.log('ok', id);
   } catch (e) {

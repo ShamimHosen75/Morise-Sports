@@ -17,10 +17,15 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { toProductWebp } from './lib/cutout.mjs';
 
 const COLLECTION = 'https://thejerseynation.in/collections/new-clubs-26-27-jerseys/products.json?limit=250';
 const OUT = 'public/products/jn';
 const SIZE = 900;
+/** Only near-exact background colour is removed, so white jerseys on white keep their edges. */
+const TOLERANCE = 6;
+/** Photos on a soft grey gradient that need a wider match (their jerseys have no large white edges). */
+const TOLERANCE_FOR = { 'newcastle-united-home-player-1': 16, 'newcastle-united-home-player-2': 10 };
 
 /** Photos (file names without .webp) that show a person or are unusable. Reviewed by eye. */
 const EXCLUDE = new Set([]);
@@ -84,13 +89,8 @@ for (const it of items) {
     const raw = join(tmp, name + url.slice(url.lastIndexOf('.')));
     try {
       execFileSync('curl', ['-fsSL', '--retry', '3', '-o', raw, url]);
-      // Photos without transparency are padded with white so they show as one clean square tile.
-      const { hasAlpha } = await sharp(raw).metadata();
-      await sharp(raw)
-        .trim({ threshold: 12 })
-        .resize(SIZE, SIZE, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: hasAlpha ? 0 : 1 } })
-        .webp({ quality: 80, alphaQuality: 90 })
-        .toFile(join(OUT, `${name}.webp`));
+      const removed = await toProductWebp(raw, join(OUT, `${name}.webp`), SIZE, undefined, TOLERANCE_FOR[name] ?? TOLERANCE);
+      if (!removed) console.warn('background kept (not plain light):', name);
       gallery.push(`/products/jn/${name}.webp`);
     } catch (e) {
       console.error('failed', name, e.message.split('\n')[0]);
