@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Morise Sports — The Ultimate Sports Store</title>
     <meta name="description" content="Football and cricket jerseys, custom name and number printing, sportswear and gear. Cash on Delivery across Bangladesh." />
-    <meta name="theme-color" content="#071526" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Morise Sports — Born to Play. Built to Win." />
     <meta property="og:description" content="Your Team. Your Game. Your Identity. Jerseys, custom printing and sports gear in Bangladesh." />
     <meta property="og:image" content="/logo.png" />
     <script>
-      // Apply the saved or system theme before first paint to avoid a flash.
+      // Light is the default. Apply a theme the visitor picked before first paint to avoid a flash.
       (function () {
         try {
           var t = localStorage.getItem('morise-theme');
-          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          if (t !== 'light' && t !== 'dark') t = 'light';
           document.documentElement.dataset.theme = t;
         } catch (e) { document.documentElement.dataset.theme = 'light'; }
       })();
