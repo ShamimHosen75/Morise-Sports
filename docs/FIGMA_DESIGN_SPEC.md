@@ -4,7 +4,9 @@ File name: **MORISE SPORTS — E-commerce UI/UX Design System**
 Status: PENDING APPROVAL · v0.1
 Visual source of truth until the Figma file exists: `design/previews/prototype.html` (screens) and `design/previews/index.html` (concepts, system, wireframes, storyboards). Tokens: `design/tokens/morise.tokens.json`.
 
-> This thread did not author a native Figma file. A separate project thread is building it in Figma from this spec. This document is written so any designer or tool can reproduce the file exactly.
+> Figma file: https://www.figma.com/design/mxPsJBTi1gvvBfvLDMteM3. The account is on Figma Starter (3 pages max), so the 13 pages below are labelled sections across 3 pages: Strategy (00–03), System (04–05), Product UI (06–12).
+>
+> This thread did not author the Figma file. A separate project thread is building it in Figma from this spec. This document is written so any designer or tool can reproduce the file exactly.
 
 ## Conventions
 - **Frame names:** `<Breakpoint>/<Screen>` e.g. `Desktop 1440/01 Home`, `Mobile 390/19 PDP`.

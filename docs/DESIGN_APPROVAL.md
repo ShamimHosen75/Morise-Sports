@@ -18,7 +18,7 @@ Development is locked until the owner sends exactly: **APPROVED — START DEVELO
 | 3D storyboards | `docs/3D_ANIMATION_STORYBOARD.md`, board `#storyboards` | ✅ |
 | Architecture options | `docs/TECHNICAL_ARCHITECTURE.md` | ✅ Recommend Option B |
 | Asset list | `docs/ASSET_REQUIREMENTS.md` | ✅ |
-| Native Figma file | Built in a separate project thread from these files | ⏳ In progress there |
+| Native Figma file | https://www.figma.com/design/mxPsJBTi1gvvBfvLDMteM3 (3 pages on Figma Starter: Strategy 00–03, System 04–05, Product UI 06–12) | ⏳ In progress |
 
 ## Not yet designed (honest list)
 Order tracking, account, login (Option B screens), content pages (About, Contact, FAQ, Delivery, Returns, Privacy, Terms), full cart page, 360° viewer overlay as a frame, admin dashboard. All are specified in `FIGMA_DESIGN_SPEC.md`.
