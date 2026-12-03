@@ -22,6 +22,7 @@ type Mode = 'detail' | 'grid';
 const N = LOOKS.length;
 const TURN_SPEED = 26; // degrees per second, close to the reference turntable
 const FILM_FRAMES = 24;
+const SIDE_SWEEP = 0.36; // 0 = even turn; higher = longer pause on front/back
 const pad = (n: number) => String(n).padStart(2, '0');
 
 interface Slot { x: number; y: number; scale: number; autoAlpha: number }
@@ -95,6 +96,8 @@ export const Lookbook = () => {
   modeRef.current = mode;
   inViewRef.current = inView;
   const look = LOOKS[index];
+  // One line like the reference, shrunk for long club names so it never runs into the jersey.
+  const titleSize = Math.round(Math.max(28, Math.min(mobile ? 44 : 84, mobile ? box.w * 0.095 : box.w * 0.05, ((mobile ? box.w * 0.62 : box.w * 0.3) / Math.max(1, look.name.length)) * 1.9)));
   const size = mobile ? Math.min(box.h * 0.5, box.w * 0.8) : Math.min(box.h * 0.74, box.w * 0.48, 780);
 
   // Measure the stage and the sticky header (the section fills the screen below it).
@@ -156,12 +159,15 @@ export const Lookbook = () => {
         shown = a;
         const i = indexRef.current;
         const card = cardRefs.current[i];
-        if (card && !gsap.isTweening(card)) gsap.set(card, { rotationY: a });
-        // Darken the face as it turns side-on so the flat photo reads as a solid shirt.
-        const side = Math.abs(Math.sin((a * Math.PI) / 180));
+        // Linger on the front and back photos and sweep quickly through side-on, where a flat photo has no depth.
+        const rad = (a * Math.PI) / 180;
+        const shown3d = a - (SIDE_SWEEP * 180 / Math.PI) * Math.sin(2 * rad);
+        if (card && !gsap.isTweening(card)) gsap.set(card, { rotationY: shown3d });
+        // Darken the face as it turns side-on so the photo reads as a solid shirt.
+        const side = Math.abs(Math.sin((shown3d * Math.PI) / 180));
         shadeRefs.current[i]?.forEach((s) => { if (s) s.style.opacity = String(side * 0.55); });
         if (degRef.current) degRef.current.textContent = `${pad(Math.round(a) % 360).padStart(3, '0')}°`;
-        if (markerRef.current && trackRef.current) markerRef.current.style.transform = `translateX(${(a / 360) * (trackRef.current.clientWidth - 12)}px)`;
+        if (markerRef.current && trackRef.current) markerRef.current.style.left = `${(a / 360) * (trackRef.current.clientWidth - 12)}px`;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -201,7 +207,8 @@ export const Lookbook = () => {
     }
   }, []);
 
-  const openLook = (i: number) => { setHover(null); setMode('detail'); go(i); };
+  const keepFocus = () => sectionRef.current?.focus({ preventScroll: true });
+  const openLook = (i: number) => { setHover(null); setMode('detail'); go(i); keepFocus(); };
   const openGrid = () => { setHover(null); setMode('grid'); };
 
   // Drag the centre jersey (or the scrubber) to turn it by hand.
@@ -256,7 +263,8 @@ export const Lookbook = () => {
       tabIndex={-1}
       onKeyDown={onKey}
       className="relative isolate overflow-hidden bg-bg text-fg outline-none"
-      style={{ height: `max(600px, calc(100svh - ${headerH}px))` }}
+      // Fill the screen below the sticky header (and above the phone bottom bar).
+      style={{ height: mobile ? `max(560px, calc(100svh - ${headerH}px - 64px - env(safe-area-inset-bottom)))` : `max(600px, calc(100svh - ${headerH}px))` }}
     >
       {/* Stage: every look lives here and is moved between carousel and collection layouts. */}
       <div ref={stageRef} className="absolute inset-0 touch-pan-y select-none">
@@ -334,7 +342,7 @@ export const Lookbook = () => {
               Look <span className="text-link">{pad(index + 1)} / {pad(N)}</span>
             </p>
             <div {...fade(detail, 90)}>
-              <h2 key={index} className="animate-rise mt-1 whitespace-nowrap text-[clamp(34px,9.5vw,44px)] italic leading-[0.9] tracking-[0.005em] lg:text-[clamp(48px,5vw,84px)]">
+              <h2 key={index} className="animate-rise mt-1 whitespace-nowrap italic leading-[0.9] tracking-[0.005em]" style={{ fontSize: titleSize }}>
                 {look.name}
               </h2>
             </div>
@@ -394,7 +402,7 @@ export const Lookbook = () => {
 
           {/* Phone: explicit previous / next */}
           <div {...fade(detail && mobile, 200)} className={cn(fade(detail && mobile, 200).className, 'pointer-events-auto absolute inset-x-2 top-1/2 flex -translate-y-1/2 justify-between lg:hidden')}>
-            <button onClick={() => go(index - 1)} disabled={index === 0} className="icon-btn bg-bg/70 backdrop-blur disabled:opacity-0" aria-label="Previous look"><ChevronLeft className="h-5 w-5" /></button>
+            <button onClick={() => { go(index - 1); }} disabled={index === 0} className="icon-btn bg-bg/70 backdrop-blur disabled:opacity-0" aria-label="Previous look"><ChevronLeft className="h-5 w-5" /></button>
             <button onClick={() => go(index + 1)} disabled={index === N - 1} className="icon-btn bg-bg/70 backdrop-blur disabled:opacity-0" aria-label="Next look"><ChevronRight className="h-5 w-5" /></button>
           </div>
         </div>
