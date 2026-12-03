@@ -1,0 +1,266 @@
+<title>Morise Design Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review board for the owner's approval
+   IDEA a matchday programme: cover, team sheet (concepts), kit room (system), tactics board (wireframes), match plan (storyboards)
+   PICTURE three homepage concepts drawn side by side at true proportion, with the recommended hybrid marked
+   COLOUR brand navy #071526 cover and nav, white board, lime for the verdict, cyan for light
+   TYPE Barlow Condensed 800 + Manrope
+   LAYOUT navy cover band with status, sticky section nav, then full-width boards; phones stack every board */
+:root{--navy:#071526;--lime:#C6FF32;--cyan:#00CFEA;--light:#F3F5F7;--surf:#243247;--ink:#101820;--muted:#56657A;--bl:#E2E8F0;--bd:#334155;--d:'Barlow Condensed',Impact,sans-serif;--bg:#fff;--card:#fff}
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1322;--card:#101c2e;--ink:#e8edf4;--muted:#9fb0c6;--bl:#22324a;--light:#0e1a2b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1322;--card:#101c2e;--ink:#e8edf4;--muted:#9fb0c6;--bl:#22324a;--light:#0e1a2b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.cover{background:var(--navy);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.cv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.chip{background:#fff;border-radius:10px;padding:10px 16px;display:inline-block}
+.chip img{height:46px;display:block}
+h1{font:800 clamp(44px,6vw,80px)/.92 var(--d);text-transform:uppercase;margin:22px 0 14px;letter-spacing:-.01em}
+h1 span{color:var(--lime)}
+h2{font:800 clamp(34px,4vw,52px)/.95 var(--d);text-transform:uppercase;margin:0 0 8px}
+h3{font:800 24px/1 var(--d);text-transform:uppercase;margin:0 0 8px}
+.lead{font-size:17px;color:#c3cede;max-width:560px}
+.sub{color:var(--muted);max-width:760px;margin:0 0 24px}
+.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{background:#0d2340;border:1px solid var(--bd);border-radius:12px;padding:14px}
+.st b{display:block;font:800 30px var(--d);color:var(--lime)}
+.st small{color:#9fb0c6}
+.pend{display:inline-block;background:#fff7d6;color:#7a5b00;font-weight:800;border-radius:6px;padding:4px 10px;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:13px 20px;font-weight:800;text-decoration:none;border:0;font-size:15px}
+.bp{background:var(--lime);color:var(--navy)}
+.bs{box-shadow:inset 0 0 0 2px #fff;color:#fff}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--navy);border-top:1px solid var(--bd);padding:0 max(5vw,16px);overflow-x:auto;white-space:nowrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:10}
+.nav a{display:inline-block;color:#c3cede;text-decoration:none;font-weight:700;font-size:14px;padding:13px 12px;border-bottom:3px solid transparent}
+.nav a:hover{color:var(--lime);border-color:var(--lime)}
+.alt{background:var(--light)}
+.concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cc{background:var(--card);border:1px solid var(--bl);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.cc.rec{outline:3px solid var(--lime);outline-offset:-3px}
+.cc .art{aspect-ratio:4/5;position:relative;overflow:hidden}
+.cc .art svg{position:absolute;inset:0;width:100%;height:100%}
+.cc .tx{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cc ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+.verdict{display:inline-block;font-weight:800;font-size:13px;border-radius:6px;padding:3px 8px;background:var(--light);color:var(--ink);width:max-content}
+.cc.rec .verdict{background:var(--lime);color:var(--navy)}
+.hyb{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center;background:var(--navy);color:#fff;border-radius:18px;padding:24px}
+.hyb p{color:#c3cede;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bl);vertical-align:top}
+th{font-size:13px;color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.s{border:1px solid var(--bl);border-radius:12px;overflow:hidden;background:var(--card)}
+.s i{display:block;height:74px}
+.s div{padding:8px 10px;font-size:13px}
+.s b{display:block}
+.type>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:baseline;border-bottom:1px solid var(--bl);padding:10px 0}
+.type small{color:var(--muted);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.comp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--bl);border-radius:14px;padding:18px}
+.panel.dk{background:var(--navy);border-color:var(--navy);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.lbl{font-size:12px;color:var(--muted);width:100%}
+.dk .lbl{color:#9fb0c6}
+.b{border:0;border-radius:8px;padding:11px 16px;font:800 14px Manrope,sans-serif}
+.b.p{background:var(--lime);color:var(--navy)}.b.p.h{background:#d6ff6b}.b.p.f{outline:3px solid var(--cyan);outline-offset:2px}.b.p.x{opacity:.45}
+.b.d{background:var(--navy);color:#fff}.b.o{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}.b.w{background:#25D366;color:#062b14}
+.b.ol{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.sz{min-width:40px;height:36px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;color:#101820;font-weight:700;font-size:13px}
+.sz.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sz.no{background:#F3F5F7;color:#b3bdc9;text-decoration:line-through}
+.tag{font:800 11px Manrope,sans-serif;padding:3px 7px;border-radius:4px;border:1px solid #E2E8F0;background:#fff;color:#071526}
+.tag.l{background:var(--lime);border-color:var(--lime)}.tag.c{background:var(--navy);color:var(--cyan);border-color:var(--navy)}.tag.r{background:#fee2e2;color:#DC2626;border-color:#fecaca}
+.inp{height:44px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;padding:0 12px;width:100%;font:16px Manrope,sans-serif;color:#101820;display:flex;align-items:center}
+.inp.f{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,207,234,.3)}.inp.e{border-color:#DC2626}
+.err{color:#DC2626;font-size:12px;font-weight:700}
+.wf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
+.wfi{background:var(--card);border:1px solid var(--bl);border-radius:12px;padding:12px}
+.wfi svg{width:100%;height:auto;display:block;background:#fafbfc;border-radius:6px}
+.wfi b{display:block;margin-top:8px}
+.wfi small{color:var(--muted)}
+.sb{margin-bottom:28px}
+.frames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fr{background:var(--navy);color:#c3cede;border-radius:12px;overflow:hidden;font-size:12px}
+.fr svg{width:100%;height:auto;display:block}
+.fr div{padding:8px 10px}
+.fr b{color:#fff;display:block;font-size:13px}
+.note{background:#ecfeff;border:1px solid #a5f3fc;color:#0e5160;border-radius:10px;padding:12px 14px;font-size:14px}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+.dec div{border-left:4px solid var(--lime);background:var(--card);border-radius:0 12px 12px 0;padding:12px 14px;border-top:1px solid var(--bl);border-right:1px solid var(--bl);border-bottom:1px solid var(--bl)}
+footer{background:var(--navy);color:#9fb0c6;font-size:13px}
+@media (max-width:900px){.cv,.cols,.hyb{grid-template-columns:minmax(0,1fr)}.concepts,.comp{grid-template-columns:minmax(0,1fr)}.frames{grid-template-columns:repeat(2,minmax(0,1fr))}.cc .art{aspect-ratio:16/11}}
+@media (max-width:600px){.type>div{grid-template-columns:minmax(0,1fr);gap:2px}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<header class="band cover"><div class="in cv">
+ <div><span class="chip"><img src="assets/logo.png" alt="Morise Sports"></span>
+ <h1>Design review<br><span>v0.1 · stage A</span></h1>
+ <p class="lead">Research, three homepage directions, the design system, wireframes, 3D storyboards and a clickable prototype for the Morise Sports store. Nothing here is production code, and none of it is a Figma file.</p>
+ <p><span class="pend">Design approval: PENDING</span></p>
+ <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn bp" href="prototype.html">Open clickable prototype</a><a class="btn bs" href="#concepts">See the concepts</a></p></div>
+ <div class="status">
+  <div class="st"><b>4 / 4</b><small>reference sites read (text only, no screenshots)</small></div>
+  <div class="st"><b>43</b><small>features compared in the matrix</small></div>
+  <div class="st"><b>10</b><small>hi-fi screens, each at 5 widths</small></div>
+  <div class="st"><b>19</b><small>templates cover all 42 requested screens</small></div>
+ </div></div></header>
+<nav class="nav" aria-label="Sections"><a href="#research">Research</a><a href="#concepts">Concepts</a><a href="#system">Design system</a><a href="#components">Components</a><a href="#wireframes">Wireframes</a><a href="#storyboards">3D storyboards</a><a href="#decisions">Decisions</a><a href="prototype.html">Prototype ↗</a></nav>
+
+<section class="band" id="research"><div class="in">
+ <h2>Every reference leaves the same gap</h2>
+ <p class="sub">None of the four stores lets a fan type a name and number and see it on the jersey with the price. They send you to WhatsApp or sell badges only. Morise owns that gap, plus honest product facts, which all four are inconsistent about.</p>
+ <div class="scroll"><table><thead><tr><th>Site</th><th>Take</th><th>Avoid</th><th>Evidence</th></tr></thead><tbody>
+ <tr><td><b>The Jersey Nation</b><br><small>India · Shopify</small></td><td>League → club mega menu, Clubs / Nations tabs, Home/Away/Third sibling tiles, per-badge pricing</td><td>Broken menu links, only 2 filters, confusing bundle price</td><td>/, /collections/real-madrid-collection, /products/real-madrid-home-26-27-kit</td></tr>
+ <tr><td><b>Jersey Freak BD</b><br><small>Bangladesh · Next.js</small></td><td>Richest filters (size, edition, sleeve, season, team, discount), BDT pricing, badminton and bags, trade licence in footer</td><td>"100% authentic" next to "A-grade replicas", campaign dates already expired</td><td>/, /category/jersey, /product/liverpool-away-25-26-fan-half</td></tr>
+ <tr><td><b>Jersey.com.bd</b><br><small>Bangladesh · getCommerce</small></td><td>Buy now + WhatsApp pre-fill + call, zone delivery fees (৳70 / ৳80 / ৳130), Bangladesh cricket category, combos, track order</td><td>"Buy Now" and "Order Now" do the same thing, combo contents hidden, size chart without units</td><td>/, /shop, /combos, /shipping/policy, /return/policy</td></tr>
+ <tr><td><b>JCClub</b><br><small>India · WooCommerce</small></td><td>Player vs Fan quality guide, cm + inch size chart with advice, complete-the-kit cross-sell, contextual WhatsApp help</td><td>Team menu missing from header, no filters, customization only by chat</td><td>/player-edition-vs-fan-edition/, /product-category/teams/barcelona/</td></tr>
+ </tbody></table></div>
+ <p class="note" style="margin-top:16px">Limit: the sites were read as page text because the browser tools could not reach them from here. Visual style, hover menus, mobile behaviour and speed were not inspected. Full matrix in docs/COMPETITOR_COMPARISON.md.</p>
+</div></section>
+
+<section class="band alt" id="concepts"><div class="in">
+ <h2>Three homepage directions</h2>
+ <p class="sub">Each is drawn at the same 1440-wide homepage, first two screens. The recommendation keeps A's hero and B's shop.</p>
+ <div class="concepts" id="cc"></div>
+ <div class="hyb"><div><h3 style="color:var(--lime);font-size:34px">Recommended: A + B hybrid</h3><p>Cinematic navy stadium hero, customizer and kit builder. Clean white catalogue, product pages and checkout. C's tunnel and team wall become one horizontal team rail, not a whole theme.</p></div>
+ <div><table style="color:#fff"><tbody><tr><td style="border-color:#334155;color:#9fb0c6">Why</td><td style="border-color:#334155">Most memorable first screen without slowing the parts where people compare sizes and prices on phones.</td></tr><tr><td style="border-color:#334155;color:#9fb0c6">Risk</td><td style="border-color:#334155">3D hero weight. Mitigated by a poster image as LCP and lazy 3D after load.</td></tr><tr><td style="border-color:#334155;color:#9fb0c6">Built in</td><td style="border-color:#334155"><a href="prototype.html" style="color:var(--lime)">prototype.html</a></td></tr></tbody></table></div></div>
+</div></section>
+
+<section class="band" id="system"><div class="in">
+ <h2>Design system</h2>
+ <p class="sub">Navy is the floodlit stadium where we tell stories. White is pitch-side, where people compare and buy. Lime marks the one action that matters. Tokens: design/tokens/morise.tokens.json.</p>
+ <div class="sw" id="sw"></div>
+ <div class="cols" style="margin-top:28px">
+  <div class="type"><h3>Type</h3>
+   <div><small>Display XL · 104/0.9</small><span style="font:800 56px/.9 var(--d);text-transform:uppercase">Built to win</span></div>
+   <div><small>Display M · 52</small><span style="font:800 36px/.95 var(--d);text-transform:uppercase">Shop by team</span></div>
+   <div><small>Display S · 26</small><span style="font:800 26px/1 var(--d);text-transform:uppercase">Jersey + shorts</span></div>
+   <div><small>Eyebrow · 13 / 700</small><span style="font:700 13px Manrope;letter-spacing:.08em;color:#0891a8">THE MORISE SPORTS EXPERIENCE</span></div>
+   <div><small>Body L · 17</small><span style="font-size:17px">Wear your passion. Discover statement jerseys.</span></div>
+   <div><small>Body S · 13</small><span style="font-size:13px;color:var(--muted)">Real Madrid · 26/27 · Player edition · Half sleeve</span></div>
+   <div><small>Price L · 26 / 800</small><span style="font:800 26px Manrope">৳1,290 <s style="font-size:15px;color:var(--muted);font-weight:500">৳1,450</s></span></div>
+  </div>
+  <div><h3>Contrast rules</h3><div class="scroll"><table><thead><tr><th>Pair</th><th>Ratio</th><th>Use</th></tr></thead><tbody>
+   <tr><td><span class="tag l">Lime</span> on navy</td><td>15.5</td><td>CTAs, prices on dark</td></tr>
+   <tr><td><span class="tag c">Cyan</span> on navy</td><td>9.7</td><td>Labels, light, focus ring</td></tr>
+   <tr><td>#64748B on white</td><td>4.76</td><td>Small muted text</td></tr>
+   <tr><td>#64748B on #F3F5F7</td><td>4.35</td><td>Large only. Use #56657A</td></tr>
+   <tr><td>Cyan on white</td><td>1.89</td><td>Never as text</td></tr>
+   <tr><td>Lime on white</td><td>1.18</td><td>Fill or highlighter only</td></tr>
+  </tbody></table></div>
+  <h3 style="margin-top:20px">Grid & spacing</h3><p style="margin:0;color:var(--muted);font-size:14px">1440: 12 col, 24 gutter, 32 margin · 768: 8 col, 20 · 390: 4 col, 16. Spacing 4·8·12·16·24·32·48·64. Radius 4 tags, 8 buttons, 14 cards, 20 panels.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="components"><div class="in">
+ <h2>Components and states</h2>
+ <p class="sub">A sample of the library. Every interactive part has default, hover, focus, pressed, disabled and loading or error states. The full list is in docs/DESIGN_SYSTEM.md.</p>
+ <div class="comp">
+  <div class="panel"><h3>Buttons</h3><div class="row"><span class="lbl">Primary: default · hover · focus · disabled</span><button class="b p">Add to bag</button><button class="b p h">Add to bag</button><button class="b p f">Add to bag</button><button class="b p x" disabled>Add to bag</button></div><div class="row"><span class="lbl">Dark · outline · WhatsApp</span><button class="b d">Buy now</button><button class="b o">Load more</button><button class="b w">Order on WhatsApp</button></div></div>
+  <div class="panel"><h3>Size & tags</h3><div class="row"><span class="lbl">Size chip: default · selected · out of stock</span><button class="sz">S</button><button class="sz on">M</button><button class="sz">L</button><button class="sz no" disabled>XL</button></div><div class="row"><span class="lbl">Tags</span><span class="tag l">New</span><span class="tag c">3D View</span><span class="tag">Customizable</span><span class="tag">Retro</span><span class="tag r">Out of stock</span><span class="tag">Ended</span></div></div>
+  <div class="panel"><h3>Inputs</h3><span class="lbl">Default · focus · error</span><div class="inp" style="margin:6px 0">Rafi Ahmed</div><div class="inp f" style="margin:6px 0">01712345678</div><div class="inp e" style="margin:6px 0">RAF1</div><span class="err">Use letters, spaces, . ' - only</span></div>
+  <div class="panel dk"><h3>On navy</h3><div class="row"><span class="lbl">Primary · outline</span><button class="b p">Shop jerseys</button><button class="b ol">Customize</button></div><div class="row"><span class="lbl">Price breakdown</span><div style="width:100%;font-size:14px;display:grid;gap:4px"><div style="display:flex;justify-content:space-between"><span>Jersey</span><span>৳1,290</span></div><div style="display:flex;justify-content:space-between"><span>Name + number</span><span>৳250</span></div><div style="display:flex;justify-content:space-between;color:var(--lime);font-weight:800;font-size:18px"><span>Total</span><span>৳1,540</span></div></div></div></div>
+  <div class="panel" id="pc"></div>
+  <div class="panel"><h3>Honesty built in</h3><ul style="margin:0;padding-left:18px;font-size:14px;color:var(--muted)"><li>"Save X%" needs an approved regular price</li><li>Low stock only from real inventory</li><li>Every promo has an end date and an Ended state</li><li>Reviews hidden until genuine reviews exist</li><li>WhatsApp opening is never "order confirmed"</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="wireframes"><div class="in">
+ <h2>Low-fidelity wireframes</h2>
+ <p class="sub">Structure before style: where navigation, product and action sit on each key screen, desktop and phone.</p>
+ <div class="wf" id="wf"></div>
+</div></section>
+
+<section class="band alt" id="storyboards"><div class="in">
+ <h2>3D and motion storyboards</h2>
+ <p class="sub">Planned for development after approval. These frames are drawings of intent, not WebGL renders. Timings, easing and fallbacks are in docs/3D_ANIMATION_STORYBOARD.md.</p>
+ <div id="sb"></div>
+</div></section>
+
+<section class="band" id="decisions"><div class="in">
+ <h2>What I need from you</h2>
+ <p class="sub">Development stays locked until you send exactly "APPROVED — START DEVELOPMENT". These answers shape the final design.</p>
+ <div class="dec">
+  <div><b>1 · Homepage direction</b><br>Recommended: A + B hybrid.</div>
+  <div><b>2 · Backend</b><br>Option A: WhatsApp-only orders, no accounts. Option B (recommended): Supabase with real orders, tracking and admin.</div>
+  <div><b>3 · Logo on dark</b><br>Keep the white chip, or supply a white-wordmark version.</div>
+  <div><b>4 · Business facts</b><br>WhatsApp number, delivery zones, fees and times, return and exchange terms, address, trade licence.</div>
+  <div><b>5 · Customization rules</b><br>Name length, number range, fonts, colours, badges and fees.</div>
+  <div><b>6 · Launch range</b><br>Which sports and accessories are really stocked. Bangla at launch, yes or no.</div>
+ </div>
+</div></section>
+<footer class="band"><div class="in">Morise Sports · design review v0.1 · 3 December 2026 · sample products and prices · team names used for illustration, no crests.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let u=0;
+function J(c,o={}){const [b,sl,tr,pat]=c,id='k'+(u++),bk=o.back;let pt='';
+ if(pat==='stripes')for(let x=58;x<146;x+=18)pt+=`<rect x="${x}" y="0" width="9" height="230" fill="${sl}"/>`;
+ if(pat==='sash')pt=`<path d="M40 60 L80 60 L170 210 L130 210Z" fill="${tr}"/>`;
+ const ink=o.ink||'#071526';
+ return `<g><defs><clipPath id="${id}"><path d="M60 22 L84 12 Q100 ${bk?18:30} 116 12 L140 22 L148 72 L148 208 Q100 216 52 208 L52 72Z"/></clipPath></defs><path d="M60 22 L14 56 L36 90 L52 76Z" fill="${sl}"/><path d="M140 22 L186 56 L164 90 L148 76Z" fill="${sl}"/><path d="M14 56 L36 90 L40 84 L19 52Z M186 56 L164 90 L160 84 L181 52Z" fill="${tr}"/><path d="M60 22 L84 12 Q100 ${bk?18:30} 116 12 L140 22 L148 72 L148 208 Q100 216 52 208 L52 72Z" fill="${b}"/><g clip-path="url(#${id})">${pt}</g><path d="M84 12 Q100 ${bk?18:30} 116 12" fill="none" stroke="${tr}" stroke-width="5"/>${bk?`<text x="100" y="66" text-anchor="middle" font-family="Barlow Condensed,Impact" font-weight="800" font-size="19" fill="${ink}">${esc(o.name||'')}</text><text x="100" y="156" text-anchor="middle" font-family="Barlow Condensed,Impact" font-weight="800" font-size="78" fill="${ink}">${esc(o.num||'')}</text>`:`<path d="M112 58 l14 0 l0 12 q-7 6 -14 0z" fill="${tr}"/>`}${o.hl?`<rect x="62" y="44" width="76" height="130" rx="6" fill="none" stroke="#C6FF32" stroke-width="3" stroke-dasharray="6 4"/>`:''}</g>`}
+const RM=['#ffffff','#f1f3f6','#c9a54a','plain'],BAR=['#a50044','#004d98','#edbb00','stripes'],BAN=['#006a4e','#00553f','#f42a41','sash'];
+const T=(x,y,s,c,o)=>`<g transform="translate(${x} ${y}) scale(${s})">${J(c,o)}</g>`;
+/* concepts: 400x500 canvas each */
+const bars=(x,y,w,n,f='#cbd5e1')=>Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+i*9}" width="${w*(i===n-1?.6:1)}" height="4" rx="2" fill="${f}"/>`).join('');
+const cards=(y,bg)=>[0,1,2,3].map(i=>`<rect x="${16+i*93}" y="${y}" width="85" height="110" rx="8" fill="${bg}"/>${T(24+i*93,y+8,.35,[RM,BAR,BAN,['#6cabdd','#6cabdd','#1c2c5b','plain']][i])}<rect x="${24+i*93}" y="${y+92}" width="50" height="4" rx="2" fill="#94a3b8"/>`).join('');
+const C=[
+ {n:'A · Stadium experience',v:'Strong hero',bg:'#071526',d:['Dark navy throughout, floodlights and fog','Floating jersey is the hero subject','Most cinematic, heaviest to build','Dark product grids are harder to scan'],
+  art:`<rect width="400" height="500" fill="#071526"/><path d="M260 0 L210 250 L350 250 L320 0Z" fill="#00cfea" opacity=".18"/><path d="M330 0 L290 250 L400 250 L400 0Z" fill="#c6ff32" opacity=".12"/><ellipse cx="312" cy="250" rx="80" ry="16" fill="none" stroke="#c6ff32" stroke-opacity=".4"/><text x="20" y="110" font-family="Barlow Condensed,Impact" font-weight="800" font-size="42" fill="#fff">BORN TO PLAY.</text><text x="20" y="150" font-family="Barlow Condensed,Impact" font-weight="800" font-size="42" fill="#c6ff32">BUILT TO WIN.</text><rect x="20" y="175" width="80" height="24" rx="5" fill="#c6ff32"/><rect x="108" y="175" width="90" height="24" rx="5" fill="none" stroke="#fff"/>${T(240,70,.72,RM)}<rect x="0" y="300" width="400" height="200" fill="#0b1d33"/>${cards(330,'#122a48')}`},
+ {n:'B · Athlete’s gallery',v:'Strong catalogue',bg:'#fff',d:['White editorial pages, big product photos','Dark bands only for promos','Fastest to scan and buy','Least distinctive first impression'],
+  art:`<rect width="400" height="500" fill="#ffffff"/><rect x="200" y="30" width="184" height="240" rx="12" fill="#eef2f6"/>${T(212,50,.8,BAR)}<text x="20" y="90" font-family="Barlow Condensed,Impact" font-weight="800" font-size="38" fill="#071526">THE NEW</text><text x="20" y="126" font-family="Barlow Condensed,Impact" font-weight="800" font-size="38" fill="#071526">SEASON EDIT</text>${bars(20,145,150,3)}<rect x="20" y="185" width="90" height="24" rx="5" fill="#071526"/><rect x="0" y="300" width="400" height="200" fill="#f3f5f7"/>${cards(330,'#ffffff')}`},
+ {n:'C · Matchday universe',v:'Strong story',bg:'#0b1d33',d:['Walk-out tunnel opening, team wall','Category navigation as stadium stands','Energetic, very on-theme','Long scroll, risk of a game-like feel'],
+  art:`<rect width="400" height="500" fill="#05101f"/><path d="M80 0 L170 230 L230 230 L320 0Z" fill="#0e2744"/><path d="M170 230 L230 230 L260 300 L140 300Z" fill="#c6ff32" opacity=".25"/>${[0,1,2,3,4,5].map(i=>`<rect x="${20+i*62}" y="320" width="50" height="60" rx="6" fill="${['#a50044','#ffffff','#006a4e','#6cabdd','#c8102e','#ffdf00'][i]}" opacity=".9"/>`).join('')}<text x="200" y="60" text-anchor="middle" font-family="Barlow Condensed,Impact" font-weight="800" font-size="34" fill="#fff">WALK OUT IN YOUR KIT</text>${T(160,110,.4,RM)}<rect x="0" y="400" width="400" height="100" fill="#0b1d33"/><text x="20" y="440" font-family="Barlow Condensed,Impact" font-weight="800" font-size="22" fill="#00cfea">CHOOSE YOUR STAND ›</text>`}];
+document.getElementById('cc').innerHTML=C.map((c,i)=>`<article class="cc ${i===0?'rec':''}"><div class="art"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" role="img" aria-label="${c.n} sketch">${c.art}</svg></div><div class="tx"><h3>${c.n}</h3><span class="verdict">${i===0?'Hero used in hybrid':i===1?'Catalogue used in hybrid':'Team rail borrowed'}</span><ul>${c.d.map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`).join('');
+/* swatches */
+const SW=[['Midnight navy','#071526','Dark ground, ink on lime'],['Electric lime','#C6FF32','Primary action, active'],['Velocity cyan','#00CFEA','Light, labels on dark'],['White','#FFFFFF','Commerce surface'],['Light','#F3F5F7','Section ground'],['Dark surface','#243247','Raised on navy'],['Ink','#101820','Body text'],['Muted','#64748B','Secondary text'],['Error','#DC2626','Errors'],['Success','#16A34A','Success fills'],['WhatsApp','#25D366','WhatsApp button only'],['Placeholder','#FFF7D6','Design-only: data needed']];
+document.getElementById('sw').innerHTML=SW.map(([n,h,r])=>`<div class="s"><i style="background:${h};${h==='#FFFFFF'||h==='#F3F5F7'?'border-bottom:1px solid #E2E8F0':''}"></i><div><b>${n}</b>${h}<br><span style="color:var(--muted)">${r}</span></div></div>`).join('');
+/* product card component */
+document.getElementById('pc').innerHTML=`<h3>Product card</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${[['Default',RM,0],['Out of stock',BAN,1]].map(([l,c,o])=>`<div style="border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;background:#fff;color:#101820"><svg viewBox="0 0 200 230" style="background:#eef2f6;display:block;width:100%">${J(c)}</svg><div style="padding:8px;font-size:12px"><span class="tag ${o?'r':'c'}">${o?'Out of stock':'3D View'}</span><div style="font-weight:800;margin-top:4px">${o?'Bangladesh ODI':'Real Madrid Home'}</div><b>${o?'৳850':'৳1,290'}</b></div></div>`).join('')}</div><span class="lbl">States: default · hover (zoom, back image) · out of stock · wishlisted · skeleton</span>`;
+/* wireframes */
+const g='#e2e8f0',k='#94a3b8',dk='#cbd5e1';
+const R=(x,y,w,h,f=g,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}"/>${t?`<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="10" fill="#475569" font-family="Manrope">${t}</text>`:''}`;
+const WF=[
+ ['Home','Hero, sport tiles, team rail, grid, customizer, kit, footer',`${R(0,0,320,14,dk,'header · mega menu')}${R(0,16,320,70,k,'3D hero · headline · 2 CTAs')}${[0,1,2,3,4,5].map(i=>R(4+i*53,92,49,26,g,i?'':'sport')).join('')}${R(4,124,312,30,g,'team rail ›')}${[0,1,2,3].map(i=>R(4+i*79,160,75,40)).join('')}${R(4,206,312,32,k,'customizer · kit builder')}${R(0,244,320,16,dk,'footer')}`,`${R(0,0,90,12,dk)}${R(0,14,90,60,k,'hero')}${R(3,78,40,20)}${R(47,78,40,20)}${R(3,102,84,16,g,'teams ›')}${R(3,122,40,40)}${R(47,122,40,40)}${R(0,248,90,12,dk,'tab bar')}`],
+ ['Collection','Template for 16 collection screens',`${R(0,0,320,14,dk)}${R(4,20,140,14,g,'title · breadcrumb')}${R(4,40,70,200,g,'filters')}${R(80,40,236,14,g,'chips · count · sort')}${[0,1,2,3,4,5,6,7].map(i=>R(80+(i%4)*60,60+Math.floor(i/4)*90,56,84)).join('')}${R(150,240,90,14,k,'load more')}`,`${R(0,0,90,12,dk)}${R(3,16,84,10,g,'title')}${R(3,30,40,12,g,'filters')}${R(47,30,40,12,g,'sort')}${[0,1,2,3].map(i=>R(3+(i%2)*44,46+Math.floor(i/2)*70,40,64)).join('')}${R(0,248,90,12,dk)}`],
+ ['Product','Gallery, options, three buy actions, delivery',`${R(0,0,320,14,dk)}${R(4,20,18,30)}${R(4,54,18,30)}${R(26,20,150,200,g,'gallery · 360°')}${R(184,20,132,20,g,'title · price')}${R(184,44,132,14,g,'kit tiles')}${R(184,62,132,14,g,'edition · sleeve')}${R(184,80,132,14,g,'sizes')}${R(184,98,132,20,k,'personalise')}${R(184,122,132,16,k,'add to bag')}${R(184,142,132,16,k,'buy now · whatsapp')}${R(184,162,132,30,g,'delivery')}${R(4,228,312,26,g,'complete your kit')}`,`${R(0,0,90,12,dk)}${R(3,16,84,90,g,'gallery')}${R(3,110,84,14,g,'title · price')}${R(3,128,84,12,g,'sizes')}${R(3,144,84,14,k,'personalise')}${R(0,224,90,20,k,'sticky buy')}${R(0,248,90,12,dk)}`],
+ ['Customizer','Preview left, controls and price right',`${R(0,0,320,14,dk)}${R(4,20,170,220,k,'2D / 3D preview')}${R(182,20,134,24,g,'title')}${R(182,48,134,14,g,'jersey')}${R(182,66,64,14,g,'name')}${R(252,66,64,14,g,'number')}${R(182,84,134,14,g,'font · colour')}${R(182,102,134,14,g,'size')}${R(182,124,134,50,g,'price lines')}${R(182,180,134,18,k,'add customized')}`,`${R(0,0,90,12,dk)}${R(3,16,84,90,k,'preview')}${R(3,110,40,12)}${R(47,110,40,12)}${R(3,126,84,12)}${R(3,142,84,30,g,'price')}${R(0,224,90,20,k,'sticky add')}${R(0,248,90,12,dk)}`],
+ ['Cart drawer','Lines, summary, two checkout routes',`${R(0,0,320,260,'#f8fafc')}${R(170,0,150,260,'#fff')}${R(176,6,138,14,g,'your bag ✕')}${[0,1,2].map(i=>R(176,26+i*44,138,40,g,'line · qty · remove')).join('')}${R(176,166,138,40,g,'summary')}${R(176,212,138,16,k,'checkout')}${R(176,232,138,16,g,'whatsapp')}`,`${R(0,0,90,260,'#fff')}${R(3,4,84,12,g,'bag')}${R(3,20,84,30)}${R(3,54,84,30)}${R(3,180,84,24,g,'summary')}${R(3,208,84,14,k)}${R(3,226,84,14,g)}`],
+ ['Checkout','3 steps left, sticky summary right',`${R(0,0,320,14,dk)}${R(4,20,190,60,g,'1 contact')}${R(4,86,190,80,g,'2 division › district › area')}${R(4,172,190,50,g,'3 COD · WhatsApp')}${R(4,228,190,18,k,'place order')}${R(200,20,116,150,g,'summary (sticky)')}`,`${R(0,0,90,12,dk)}${R(3,16,84,14,g,'summary ▾')}${R(3,34,84,40,g,'contact')}${R(3,78,84,60,g,'delivery')}${R(3,142,84,36,g,'payment')}${R(3,182,84,16,k,'place order')}`],
+ ['Mobile navigation','Drawer with accordions, bottom tab bar',`${R(0,0,320,14,dk)}${R(0,16,180,244,'#fff')}${R(6,22,168,16,g,'search')}${['Football ▾','  Premier League','  La Liga','Cricket ▸','Jerseys ▸','Sportswear ▸','Accessories ▸'].map((t,i)=>R(6,44+i*24,168,20,i===0?dk:g,t)).join('')}${R(6,216,168,18,k,'customize · kit · whatsapp')}${R(182,16,138,244,'#e2e8f0aa')}`,`${R(0,0,90,12,dk)}${R(3,16,84,14,g,'search')}${R(3,34,84,14,dk,'Football ▾')}${R(3,52,84,12)}${R(3,68,84,12)}${R(3,84,84,12)}${R(0,248,90,12,dk,'home · shop · ✎ · ♡ · ☰')}`]];
+document.getElementById('wf').innerHTML=WF.map(([n,s,d,m])=>`<div class="wfi"><svg viewBox="0 0 420 262" role="img" aria-label="${n} wireframe desktop and mobile"><g>${d}</g><g transform="translate(330 0)">${m}</g></svg><b>${n}</b><small>${s} · desktop left, phone right</small></div>`).join('');
+/* storyboards */
+const scene=(inner,bg='#071526')=>`<svg viewBox="0 0 200 150" aria-hidden="true"><rect width="200" height="150" fill="${bg}"/>${inner}</svg>`;
+const beam=o=>`<path d="M80 0 L60 120 L140 120 L120 0Z" fill="#00cfea" opacity="${o}"/>`;
+const pitch=`<ellipse cx="100" cy="128" rx="70" ry="8" fill="none" stroke="#c6ff32" stroke-opacity=".4"/>`;
+const SB=[
+ ['SB-01 · Stadium hero','Loads after the poster image. Never blocks Shop.',[
+  ['0 · First paint','Poster image, headline and buttons already usable',scene(`${pitch}<rect x="70" y="40" width="60" height="70" rx="6" fill="#16365d"/>`)],
+  ['1 · Arrival 0–0.9s','Floodlights fade up, ghost MORISE type',scene(`${beam(.25)}${pitch}<text x="100" y="95" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="44" fill="#fff" opacity=".06">MORISE</text>`)],
+  ['2 · Entrance 0.3–1.5s','Jersey rises, turns −35° → 0°, cyan rim light',scene(`${beam(.35)}${pitch}<g transform="translate(140 30) scale(.42) skewY(-8)">${J(RM)}</g><path d="M150 100 l-30 10" stroke="#c6ff32" stroke-dasharray="3 3"/>`)],
+  ['3 · Presentation','Settles, floats ±3%, bottom bar appears',scene(`${beam(.4)}${pitch}${T(62,22,.38,RM)}<rect x="10" y="134" width="12" height="10" rx="2" fill="#c6ff32"/><rect x="26" y="134" width="12" height="10" rx="2" fill="#334155"/>`)],
+  ['4 · Switch 0.8s','Old kit exits right, new kit enters left, title cross-fades',scene(`${beam(.4)}${pitch}<g opacity=".35">${T(118,26,.32,RM)}</g>${T(40,26,.36,BAR)}<path d="M120 70 h30 m-6 -5 l6 5 l-6 5" stroke="#fff" fill="none"/>`)]]],
+ ['SB-04 · Customizer','Typing redraws the print on the next frame. 2D fallback behaves the same.',[
+  ['Idle · front','Jersey front, controls empty',scene(T(55,10,.45,RM),'#0d2340')],
+  ['Type name','Camera eases to the back (0.4s)',scene(`<g transform="translate(55 10) scale(.45)">${J(RM,{back:1,name:'RAF',num:''})}</g>`,'#0d2340')],
+  ['Type number','Number scales in 0.9 → 1 (0.2s)',scene(`<g transform="translate(55 10) scale(.45)">${J(RM,{back:1,name:'RAFI',num:'10'})}</g>`,'#0d2340')],
+  ['Invalid input','Field turns red, print does not change',scene(`<g transform="translate(55 10) scale(.45)">${J(RM,{back:1,name:'RAFI',num:'10'})}</g><rect x="20" y="124" width="160" height="16" rx="3" fill="none" stroke="#DC2626"/><text x="26" y="136" font-size="10" fill="#ff8a8a" font-family="Manrope">RAF1 · letters only</text>`,'#0d2340')],
+  ['Add to bag','Preview snapshot becomes the bag thumbnail',scene(`<g transform="translate(20 20) scale(.3)">${J(RM,{back:1,name:'RAFI',num:'10'})}</g><path d="M90 60 h40" stroke="#c6ff32" stroke-dasharray="4 3"/><rect x="140" y="44" width="40" height="34" rx="6" fill="#c6ff32"/><text x="160" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="#071526" font-family="Manrope">+1</text>`,'#0d2340')]]],
+ ['SB-06 · Matchday kit','Items fly to fixed slots around the jersey. Works as a plain grid without 3D.',[
+  ['Open','Jersey centre, six faint slots',scene(`${T(66,24,.34,RM)}${[[30,30],[170,30],[30,110],[170,110],[100,140],[100,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#334155" stroke-dasharray="3 3"/>`).join('')}`)],
+  ['Add shorts','Flies from its row, 0.45s back-out',scene(`${T(66,24,.34,RM)}<rect x="22" y="22" width="16" height="18" fill="#0b1b2b" stroke="#c6ff32"/><path d="M60 140 Q20 100 30 45" stroke="#c6ff32" fill="none" stroke-dasharray="3 3"/>`)],
+  ['Add ball + socks','Totals tween to the new price',scene(`${T(66,24,.34,RM)}<rect x="22" y="22" width="16" height="18" fill="#0b1b2b" stroke="#c6ff32"/><circle cx="30" cy="110" r="9" fill="#fff"/><rect x="165" y="20" width="8" height="20" fill="#fff"/><text x="190" y="144" text-anchor="end" font-size="12" font-weight="800" fill="#c6ff32" font-family="Manrope">৳3,306</text>`)],
+  ['Remove','Item shrinks and fades (0.3s)',scene(`${T(66,24,.34,RM)}<rect x="22" y="22" width="16" height="18" fill="#0b1b2b" stroke="#c6ff32"/><circle cx="30" cy="110" r="5" fill="#fff" opacity=".4"/>`)],
+  ['Add kit to bag','Grouped lines in the bag, editable as one kit',scene(`<rect x="30" y="30" width="140" height="90" rx="8" fill="#fff"/>${[0,1,2].map(i=>`<rect x="40" y="${42+i*22}" width="120" height="16" rx="3" fill="#e2e8f0"/>`).join('')}`)]]]];
+document.getElementById('sb').innerHTML=SB.map(([t,s,f])=>`<div class="sb"><h3>${t}</h3><p class="sub" style="margin-bottom:10px">${s}</p><div class="frames">${f.map(([a,b,svg])=>`<div class="fr">${svg}<div><b>${a}</b>${b}</div></div>`).join('')}</div></div>`).join('')+`<p class="note">Also planned: SB-02 scroll showcase (front → side → collar → back → CTA, max 1.5 screens, skippable), SB-03 360° viewer, SB-05 mannequin, SB-07 accessories podium, SB-08 fabric explorer. Every scene has a static fallback and stops moving under reduced motion.</p>`;
+}
+</script>

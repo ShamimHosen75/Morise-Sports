@@ -1,0 +1,103 @@
+{
+  "$description": "Morise Sports design tokens v0.1 (PENDING APPROVAL). W3C Design Tokens format; import as Figma variables. Collections: color, typography, spacing, radius, motion.",
+  "color": {
+    "brand": {
+      "navy": { "$type": "color", "$value": "#071526" },
+      "lime": { "$type": "color", "$value": "#C6FF32" },
+      "cyan": { "$type": "color", "$value": "#00CFEA" }
+    },
+    "neutral": {
+      "white": { "$type": "color", "$value": "#FFFFFF" },
+      "light": { "$type": "color", "$value": "#F3F5F7" },
+      "surfaceDark": { "$type": "color", "$value": "#243247" },
+      "surfaceDarkRaised": { "$type": "color", "$value": "#0D2340", "$description": "proposed" },
+      "imageWellTop": { "$type": "color", "$value": "#EEF2F6" },
+      "imageWellBottom": { "$type": "color", "$value": "#E3E9F0" }
+    },
+    "text": {
+      "primary": { "$type": "color", "$value": "#101820" },
+      "muted": { "$type": "color", "$value": "#64748B" },
+      "mutedOnLight": { "$type": "color", "$value": "#56657A", "$description": "proposed: AA on #F3F5F7" },
+      "inverse": { "$type": "color", "$value": "#FFFFFF" },
+      "mutedOnDark": { "$type": "color", "$value": "#9FB0C6", "$description": "proposed" }
+    },
+    "border": {
+      "light": { "$type": "color", "$value": "#E2E8F0" },
+      "dark": { "$type": "color", "$value": "#334155" }
+    },
+    "feedback": {
+      "error": { "$type": "color", "$value": "#DC2626" },
+      "success": { "$type": "color", "$value": "#16A34A" },
+      "successText": { "$type": "color", "$value": "#15803D", "$description": "proposed" },
+      "infoBg": { "$type": "color", "$value": "#ECFEFF" },
+      "warningBg": { "$type": "color", "$value": "#FFF7ED" }
+    },
+    "channel": { "whatsapp": { "$type": "color", "$value": "#25D366" } },
+    "designOnly": {
+      "placeholderBg": { "$type": "color", "$value": "#FFF7D6" },
+      "placeholderText": { "$type": "color", "$value": "#7A5B00" }
+    },
+    "semantic": {
+      "bgDark": { "$type": "color", "$value": "{color.brand.navy}" },
+      "bgLight": { "$type": "color", "$value": "{color.neutral.light}" },
+      "surfaceLight": { "$type": "color", "$value": "{color.neutral.white}" },
+      "actionPrimary": { "$type": "color", "$value": "{color.brand.lime}" },
+      "onActionPrimary": { "$type": "color", "$value": "{color.brand.navy}" },
+      "actionDark": { "$type": "color", "$value": "{color.brand.navy}" },
+      "focusRing": { "$type": "color", "$value": "{color.brand.cyan}" },
+      "scrim": { "$type": "color", "$value": "rgba(7,21,38,0.55)" }
+    }
+  },
+  "font": {
+    "family": {
+      "display": { "$type": "fontFamily", "$value": ["Barlow Condensed", "Anton", "Impact", "sans-serif"] },
+      "body": { "$type": "fontFamily", "$value": ["Manrope", "Montserrat", "system-ui", "sans-serif"] },
+      "bangla": { "$type": "fontFamily", "$value": ["Hind Siliguri", "sans-serif"] }
+    }
+  },
+  "typography": {
+    "displayXL": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontWeight": 800, "fontSize": "104px", "lineHeight": 0.9, "letterSpacing": "-0.01em", "textCase": "uppercase" }, "$description": "mobile 56-68px" },
+    "displayL": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontWeight": 800, "fontSize": "72px", "lineHeight": 0.95, "textCase": "uppercase" }, "$description": "mobile 44px" },
+    "displayM": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontWeight": 800, "fontSize": "52px", "lineHeight": 0.95, "textCase": "uppercase" }, "$description": "mobile 34px" },
+    "displayS": { "$type": "typography", "$value": { "fontFamily": "{font.family.display}", "fontWeight": 800, "fontSize": "26px", "lineHeight": 1, "textCase": "uppercase" } },
+    "eyebrow": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontWeight": 700, "fontSize": "13px", "lineHeight": 1.4, "letterSpacing": "0.08em", "textCase": "uppercase" } },
+    "bodyL": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontWeight": 500, "fontSize": "17px", "lineHeight": 1.55 } },
+    "bodyM": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontWeight": 400, "fontSize": "15px", "lineHeight": 1.5 } },
+    "bodyS": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontWeight": 500, "fontSize": "13px", "lineHeight": 1.45 } },
+    "label": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontWeight": 700, "fontSize": "14px", "lineHeight": 1.3 } },
+    "priceL": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontWeight": 800, "fontSize": "26px", "lineHeight": 1.2 } },
+    "priceM": { "$type": "typography", "$value": { "fontFamily": "{font.family.body}", "fontWeight": 800, "fontSize": "17px", "lineHeight": 1.2 } }
+  },
+  "spacing": {
+    "1": { "$type": "dimension", "$value": "4px" }, "2": { "$type": "dimension", "$value": "8px" },
+    "3": { "$type": "dimension", "$value": "12px" }, "4": { "$type": "dimension", "$value": "16px" },
+    "5": { "$type": "dimension", "$value": "20px" }, "6": { "$type": "dimension", "$value": "24px" },
+    "8": { "$type": "dimension", "$value": "32px" }, "10": { "$type": "dimension", "$value": "40px" },
+    "12": { "$type": "dimension", "$value": "48px" }, "16": { "$type": "dimension", "$value": "64px" },
+    "20": { "$type": "dimension", "$value": "80px" }, "24": { "$type": "dimension", "$value": "96px" }
+  },
+  "layout": {
+    "desktop": { "frame": "1440px", "columns": 12, "gutter": "24px", "margin": "32px", "sectionY": "64px" },
+    "desktopWide": { "frame": "1920px", "columns": 12, "gutter": "24px", "contentMax": "1520px" },
+    "tablet": { "frame": "768px", "alt": "1024px", "columns": 8, "gutter": "20px", "margin": "24px", "sectionY": "48px" },
+    "mobile": { "frame": "390px", "alt": "360px", "columns": 4, "gutter": "16px", "margin": "16px", "sectionY": "40px" },
+    "headerHeight": { "desktop": "68px", "mobile": "58px" }
+  },
+  "radius": {
+    "xs": { "$type": "dimension", "$value": "4px" }, "sm": { "$type": "dimension", "$value": "6px" },
+    "md": { "$type": "dimension", "$value": "8px" }, "lg": { "$type": "dimension", "$value": "14px" },
+    "xl": { "$type": "dimension", "$value": "20px" }, "pill": { "$type": "dimension", "$value": "999px" }
+  },
+  "shadow": {
+    "e1": { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "10px", "blur": "30px", "spread": "0px", "color": "rgba(7,21,38,0.25)" } },
+    "e2": { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "30px", "blur": "40px", "spread": "0px", "color": "rgba(0,0,0,0.45)" } }
+  },
+  "motion": {
+    "durationFast": { "$type": "duration", "$value": "150ms" },
+    "durationBase": { "$type": "duration", "$value": "250ms" },
+    "durationProduct": { "$type": "duration", "$value": "800ms" },
+    "durationCamera": { "$type": "duration", "$value": "1200ms" },
+    "easeUI": { "$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1] },
+    "easeCamera": { "$type": "cubicBezier", "$value": [0.65, 0, 0.35, 1], "$description": "≈ GSAP power3.inOut" }
+  }
+}

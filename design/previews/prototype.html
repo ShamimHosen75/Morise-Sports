@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Morise Sports Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion-grade storefront, inside a work review shell
+   IDEA a matchday programme: floodlit navy for the show, clean white pitch-side for shopping
+   PICTURE the floating jersey (one SVG garment, recoloured per product) under stadium floodlights
+   COLOUR navy #071526 ground for cinematic bands, white/#F3F5F7 for commerce, lime #C6FF32 actions, cyan #00CFEA light
+   TYPE Barlow Condensed 800 display + Manrope text
+   LAYOUT review bar on top; a resizable device frame (Fit/1440/1024/768/390/360) whose contents use container queries */
+:root{--navy:#071526;--lime:#C6FF32;--cyan:#00CFEA;--white:#fff;--light:#F3F5F7;--surf:#243247;--ink:#101820;--muted:#64748B;--bd:#334155;--bl:#E2E8F0;--err:#DC2626;--ok:#16A34A;--d:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--t:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#0b1220;color:#e5e9f0;font:15px/1.5 var(--t);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.rv{position:sticky;top:0;z-index:50;background:#050c17;border-bottom:1px solid #1c2a3d;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.rv b{font:800 18px var(--d);letter-spacing:.02em;color:#fff}
+.rv .grp{display:flex;flex-wrap:wrap;gap:4px}
+.rv button{background:#111d2e;border:1px solid #22324a;color:#c9d3e0;border-radius:6px;padding:5px 9px;font-size:13px}
+.rv button[aria-pressed=true]{background:var(--lime);color:var(--navy);border-color:var(--lime);font-weight:700}
+.rv small{color:#8796ab;font-size:12px}
+.stage{padding:18px max(16px,env(safe-area-inset-left,0px)) 40px}
+.wrap{margin:0 auto;position:relative;overflow:clip;border-radius:10px;box-shadow:0 0 0 1px #22324a}
+.vp{container:vp/inline-size;background:var(--white);color:var(--ink);transform-origin:0 0;position:absolute;left:0;top:0;font-size:15px}
+/* ---------- storefront ---------- */
+.ann{background:var(--lime);color:var(--navy);font-weight:700;font-size:13px;text-align:center;padding:7px 12px}
+.hd{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:20px;padding:0 32px;height:68px;border-bottom:1px solid var(--bd)}
+.logo{background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;height:42px;flex:none}
+.logo img{height:30px;width:auto;display:block}
+.nav{display:flex;gap:2px;flex:1;justify-content:center}
+.nav button{background:none;border:0;color:#dfe6ef;font-weight:600;font-size:14px;padding:22px 10px;border-bottom:3px solid transparent}
+.nav button:hover,.nav button[aria-expanded=true]{color:var(--lime);border-bottom-color:var(--lime)}
+.icons{display:flex;gap:6px}
+.ic{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;position:relative}
+.ic:hover{background:var(--surf)}
+.ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+.cnt{position:absolute;top:3px;right:2px;background:var(--lime);color:var(--navy);font:800 11px var(--t);border-radius:9px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+.mega{position:absolute;left:0;right:0;top:68px;background:#0c1d33;border-bottom:1px solid var(--bd);padding:28px 32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:28px;color:#dfe6ef}
+.mega h4{font:700 13px var(--t);color:var(--cyan);margin:0 0 10px}
+.mega a{display:block;color:#dfe6ef;text-decoration:none;padding:4px 0;font-size:14px}
+.mega a:hover{color:var(--lime)}
+.mega .feat{background:var(--navy);border-radius:12px;padding:18px;display:flex;gap:14px;align-items:center}
+.mob{display:none}
+.tabbar{display:none}
+.hero{background:radial-gradient(120% 90% at 70% 10%,#12345a 0,var(--navy) 55%);color:#fff;position:relative;overflow:hidden;min-height:640px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);padding:56px 32px 0}
+.hero .copy{align-self:center;position:relative;z-index:2;padding-bottom:110px}
+.eb{font:700 13px var(--t);color:var(--cyan);letter-spacing:.08em}
+.h1{font:800 clamp(56px,7.2cqi,104px)/.9 var(--d);text-transform:uppercase;margin:14px 0 18px;letter-spacing:-.01em}
+.h1 em{font-style:normal;color:var(--lime)}
+.lead{color:#c3cede;max-width:460px;font-size:17px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{border:0;border-radius:8px;padding:14px 22px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.bp{background:var(--lime);color:var(--navy)}
+.bp:hover{background:#d6ff6b}
+.bs{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.bs:hover{box-shadow:inset 0 0 0 2px var(--cyan);color:var(--cyan)}
+.bd{background:var(--navy);color:#fff}
+.bo{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.bw{background:#25D366;color:#062b14}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.scene{position:relative;min-height:560px}
+.scene svg.bgs{position:absolute;inset:-56px -32px 0 -40%;width:calc(140% + 32px);height:calc(100% + 56px)}
+.float{position:absolute;left:50%;top:44%;width:min(420px,78%);transform:translate(-50%,-50%);animation:fl 6s ease-in-out infinite;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+@keyframes fl{50%{transform:translate(-50%,-53%) rotate(-1.5deg)}}
+@media (prefers-reduced-motion:reduce){.float{animation:none}}
+.hbar{position:absolute;left:32px;right:32px;bottom:22px;display:flex;align-items:center;gap:18px;z-index:3;color:#c3cede;font-size:13px;flex-wrap:wrap}
+.kits{display:flex;gap:8px}
+.kit{width:46px;height:46px;border-radius:10px;border:2px solid var(--bd);background:#0d2340;padding:3px}
+.kit[aria-pressed=true]{border-color:var(--lime)}
+.cur{font:700 20px var(--d);color:#fff;text-transform:uppercase}
+.scroll{margin-left:auto}
+.sec{padding:64px 32px}
+.sec.lt{background:var(--light)}
+.sec.dk{background:var(--navy);color:#fff}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.h2{font:800 clamp(34px,4cqi,52px)/.95 var(--d);text-transform:uppercase;margin:0}
+.dk .h2 em,.h2 em{font-style:normal;color:var(--lime)}
+.lt .h2 em,.sec:not(.dk) .h2 em{color:var(--navy);background:linear-gradient(transparent 62%,var(--lime) 62%)}
+.more{color:inherit;font-weight:700;text-decoration:none;border-bottom:2px solid var(--lime)}
+.sports{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.sport{background:var(--navy);color:#fff;border-radius:14px;padding:16px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;border:0;text-align:left}
+.sport:hover{outline:2px solid var(--lime)}
+.sport svg{width:64px;height:64px;align-self:flex-end}
+.sport b{font:800 24px var(--d);text-transform:uppercase}
+.sport small{color:#9fb0c6}
+.tabs{display:inline-flex;background:#e6ebf1;border-radius:99px;padding:4px}
+.dk .tabs{background:var(--surf)}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.dk .tabs button[aria-selected=true]{background:var(--lime);color:var(--navy)}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.team{flex:0 0 150px;scroll-snap-align:start;background:#fff;border:1px solid var(--bl);border-radius:14px;padding:12px;text-align:center}
+.dk .team{background:#0d2340;border-color:var(--bd)}
+.team b{display:block;font-weight:800;font-size:14px;margin-top:6px}
+.team small{color:var(--muted)}
+.leagues{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1px solid var(--bl);background:#fff;border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--bl);display:flex;flex-direction:column;position:relative}
+.card .im{background:linear-gradient(#eef2f6,#e3e9f0);aspect-ratio:4/5;display:grid;place-items:center;position:relative;cursor:pointer}
+.card .im svg{width:74%;transition:transform .3s}
+.card:hover .im svg{transform:scale(1.05)}
+.card .bd2{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.meta{color:var(--muted);font-size:12px}
+.nm{font-weight:800;font-size:15px;line-height:1.25}
+.pr{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:auto}
+.now{font-weight:800;font-size:17px;white-space:nowrap}
+.was{color:var(--muted);text-decoration:line-through;font-size:13px;white-space:nowrap}
+.save{background:var(--navy);color:var(--lime);font-weight:800;font-size:11px;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.bdg{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font:800 11px var(--t);padding:3px 7px;border-radius:4px;background:#fff;color:var(--navy);border:1px solid var(--bl)}
+.tag.l{background:var(--lime);border-color:var(--lime)}
+.tag.c{background:var(--navy);color:var(--cyan);border-color:var(--navy)}
+.tag.o{background:#fee2e2;color:var(--err);border-color:#fecaca}
+.wish{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--bl);display:grid;place-items:center}
+.wish svg{width:18px;height:18px;fill:none;stroke:var(--navy);stroke-width:2}
+.wish[aria-pressed=true] svg{fill:var(--err);stroke:var(--err)}
+.qa{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sz{min-width:38px;height:34px;border:1px solid var(--bl);background:#fff;color:var(--ink);border-radius:6px;font-weight:700;font-size:13px;padding:0 8px}
+.sz:hover{border-color:var(--navy)}
+.sz[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sz[disabled]{color:#b3bdc9;text-decoration:line-through;background:var(--light);cursor:not-allowed}
+.add{width:100%;margin-top:8px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:800;padding:10px}
+.add:hover{background:#0f2847}
+.add[disabled]{background:#cbd5e1;color:#64748b}
+.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fr{background:#0d2340;border-radius:12px;padding:10px;text-align:center;font-size:12px;color:#9fb0c6}
+.fr svg{width:100%;height:120px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.vsc{background:#fff;border:1px solid var(--bl);border-radius:16px;padding:20px}
+.vsc h3{font:800 28px var(--d);text-transform:uppercase;margin:0}
+.vsc table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.vsc td{color:var(--ink);padding:8px 0;border-top:1px solid var(--bl);vertical-align:top}
+.vsc td:first-child{color:var(--muted);width:40%}
+.bang{background:linear-gradient(100deg,#006a4e 0 58%,var(--navy) 58%);color:#fff;border-radius:20px;padding:36px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;overflow:hidden}
+.custo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.pv{background:radial-gradient(circle at 50% 35%,#16365d,var(--navy) 70%);border-radius:20px;display:grid;place-items:center;padding:24px;position:relative}
+.pv svg{width:min(360px,90%)}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.f label{font-weight:700;font-size:13px}
+.in{height:46px;border-radius:8px;border:1px solid var(--bl);background:#fff;padding:0 12px;font-size:16px;color:var(--ink);width:100%}
+.dk .in{background:#0d2340;border-color:var(--bd);color:#fff}
+.in:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 0 3px rgba(0,207,234,.3)}
+.in.bad{border-color:var(--err)}
+.hint{font-size:12px;color:var(--muted)}
+.dk .hint{color:#9fb0c6}
+.errt{font-size:12px;color:#ff8a8a;font-weight:600}
+.lt .errt,.sec:not(.dk) .errt{color:var(--err)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.swc{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--bd)}
+.swc[aria-pressed=true]{border-color:var(--lime)}
+.pt{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--bd);padding-top:12px;margin-top:6px;font-size:14px}
+.pt div{display:flex;justify-content:space-between}
+.pt .tot{font-weight:800;font-size:18px;color:var(--lime)}
+.sec:not(.dk) .pt{border-color:var(--bl)}
+.sec:not(.dk) .pt .tot{color:var(--navy)}
+.kitb{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.steps{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.step{font-weight:800;font-size:12px;padding:6px 10px;border-radius:99px;background:var(--surf);color:#9fb0c6}
+.step.on{background:var(--lime);color:var(--navy)}
+.orbit{position:relative;aspect-ratio:1.25;background:radial-gradient(circle at 50% 45%,#16365d,var(--navy) 65%);border-radius:20px;overflow:hidden}
+.orbit .core{position:absolute;left:50%;top:46%;width:42%;transform:translate(-50%,-50%)}
+.orbit .it{position:absolute;width:20%;transition:all .45s cubic-bezier(.2,.8,.2,1);transform:translate(-50%,-50%) scale(.4);opacity:0}
+.orbit .it.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;background:#0d2340;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;color:#fff;text-align:left}
+.opt[aria-pressed=true]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.opt .ck{width:22px;height:22px;border-radius:6px;border:2px solid #4b5d78;display:grid;place-items:center;flex:none}
+.opt[aria-pressed=true] .ck{background:var(--lime);border-color:var(--lime);color:var(--navy);font-weight:900}
+.opt span{flex:1}
+.acc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.acc .pl{background:linear-gradient(#0d2340,#08182c);border-radius:16px;padding:18px 12px 0;text-align:center;color:#fff;overflow:hidden}
+.acc .pl svg{width:100%;height:110px}
+.acc .pl .ped{height:18px;margin:6px -12px 0;background:radial-gradient(ellipse at 50% 0,rgba(0,207,234,.45),transparent 70%)}
+.combo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cb{background:#fff;border:1px solid var(--bl);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.cb ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+.cb.exp{opacity:.6}
+.ben{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ben div{border-left:3px solid var(--lime);padding:4px 0 4px 14px}
+.ben b{display:block}
+.ph{background:#fff7d6;color:#7a5b00;border-radius:4px;padding:0 4px;font-size:.85em;font-weight:700}
+details{border-bottom:1px solid var(--bl);padding:14px 0}
+summary{font-weight:700;cursor:pointer}
+.ft{background:var(--navy);color:#c3cede;padding:56px 32px 28px;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px;font-size:14px}
+.ft h5{color:#fff;font:800 18px var(--d);text-transform:uppercase;margin:0 0 10px}
+.ft a{display:block;color:#c3cede;text-decoration:none;padding:3px 0}
+.ft a:hover{color:var(--lime)}
+.legal{grid-column:1/-1;border-top:1px solid var(--bd);padding-top:16px;font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+/* PLP */
+.crumb{font-size:13px;color:var(--muted);margin-bottom:8px}
+.crumb a{color:inherit}
+.plp{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}
+.fil h4{margin:16px 0 8px;font-size:14px}
+.ck2{display:flex;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.ck2 input{width:18px;height:18px;accent-color:var(--navy)}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.active{display:flex;gap:6px;flex-wrap:wrap}
+.active .chip{background:var(--navy);color:#fff}
+.mfil{display:none}
+/* PDP */
+.pdp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
+.gal{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.th{display:flex;flex-direction:column;gap:8px}
+.th button{border:1px solid var(--bl);border-radius:8px;background:var(--light);padding:4px;aspect-ratio:1}
+.th button[aria-pressed=true]{border:2px solid var(--navy)}
+.th svg{width:100%;height:100%}
+.main{background:linear-gradient(#eef2f6,#e3e9f0);border-radius:16px;display:grid;place-items:center;position:relative;min-height:520px}
+.main svg{width:72%}
+.v3d{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pill{background:var(--navy);color:#fff;border:0;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px}
+.ttl{font:800 clamp(34px,3.6cqi,46px)/.95 var(--d);text-transform:uppercase;margin:4px 0 10px}
+.kitt{display:flex;gap:8px;margin:8px 0 4px}
+.kitt button{width:64px;border:1px solid var(--bl);border-radius:8px;background:var(--light);padding:4px;font-size:11px;font-weight:700}
+.kitt button[aria-pressed=true]{border:2px solid var(--navy)}
+.seg{display:inline-flex;border:1px solid var(--bl);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:9px 14px;font-weight:700;font-size:13px}
+.seg button+button{border-left:1px solid var(--bl)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.lbl{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin:16px 0 8px}
+.lbl a{color:var(--navy);font-weight:600;font-size:13px}
+.stock{font-size:13px;font-weight:700;color:var(--ok);margin-top:8px}
+.buy{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;margin-top:18px}
+.qty{display:flex;border:1px solid var(--bl);border-radius:8px;height:50px;align-items:center;justify-content:space-between}
+.qty button{border:0;background:none;width:34px;height:100%;font-size:18px}
+.qty span{font-weight:800}
+.buy .btn{justify-content:center}
+.stk{display:grid;gap:10px;margin-top:10px}
+.dl{background:var(--light);border-radius:12px;padding:14px;font-size:14px;margin-top:16px;display:grid;gap:6px}
+.tabsx{margin-top:28px}
+/* drawers */
+.ov{position:absolute;inset:0;background:rgba(7,21,38,.55);z-index:60;display:flex;justify-content:flex-end}
+.drawer{background:#fff;width:min(420px,100%);height:100%;display:flex;flex-direction:column;position:sticky;top:0;max-height:100%}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--bl)}
+.drawer header b{font:800 26px var(--d);text-transform:uppercase}
+.dbody{flex:1;overflow:auto;padding:12px 20px}
+.dfoot{border-top:1px solid var(--bl);padding:16px 20px;display:grid;gap:10px}
+.li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--bl);font-size:13px}
+.li .tn{background:var(--light);border-radius:8px;padding:4px}
+.li .tn svg{width:100%}
+.li b{font-size:14px}
+.rm{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:0}
+.mini{display:flex;border:1px solid var(--bl);border-radius:6px;width:max-content;margin-top:6px}
+.mini button{border:0;background:none;width:28px;height:28px}
+.mini span{width:24px;text-align:center;line-height:28px;font-weight:700}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.empty svg{width:90px;height:90px;stroke:var(--muted);fill:none;stroke-width:1.5}
+.empty b{display:block;color:var(--ink);font-size:17px;margin:8px 0 4px}
+/* checkout */
+.co{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+.box{background:#fff;border:1px solid var(--bl);border-radius:14px;padding:22px;margin-bottom:16px}
+.box h3{margin:0 0 14px;font:800 24px var(--d);text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.box h3 i{font-style:normal;background:var(--navy);color:var(--lime);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--t)}
+.pay{display:grid;gap:10px}
+.pay label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--bl);border-radius:10px;padding:14px;cursor:pointer}
+.pay label:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.pay input{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}
+.pay .off{opacity:.55;cursor:not-allowed}
+.sum{position:sticky;top:84px}
+.note{background:#ecfeff;border:1px solid #a5f3fc;color:#0e5160;border-radius:10px;padding:12px 14px;font-size:13px}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:12px 14px;font-size:13px}
+.msg{background:#e7f9ee;border:1px solid #bbf7d0;border-radius:12px;padding:16px;white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:#14532d;max-height:360px;overflow:auto}
+.center{max-width:760px;margin:0 auto}
+.e404{background:var(--navy);color:#fff;text-align:center;padding:90px 32px}
+.e404 .big{font:800 clamp(110px,18cqi,200px)/.8 var(--d);color:var(--lime)}
+/* ---------- tablet ---------- */
+@container vp (max-width:1180px){
+ .nav button{padding:22px 7px;font-size:13px}
+}
+@container vp (max-width:1023px){
+ .nav,.mega{display:none}
+ .mob{display:grid}
+ .hd{padding:0 20px;gap:12px}
+ .icons{margin-left:auto}
+ .hero{grid-template-columns:minmax(0,1fr);padding:40px 24px 0;min-height:0}
+ .hero .copy{padding-bottom:0}
+ .scene{min-height:420px}
+ .hbar{position:relative;left:auto;right:auto;bottom:auto;padding:0 0 22px}
+ .sec{padding:48px 24px}
+ .sports{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .show,.custo,.kitb,.bang{grid-template-columns:minmax(0,1fr)}
+ .acc{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ben{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ft{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plp{grid-template-columns:minmax(0,1fr)}
+ .plp .fil{display:none}
+ .mfil{display:flex;gap:8px}
+ .pdp{grid-template-columns:minmax(0,1fr)}
+ .co{grid-template-columns:minmax(0,1fr)}
+ .sum{position:static}
+}
+/* ---------- mobile ---------- */
+@container vp (max-width:767px){
+ .ann{font-size:12px}
+ .hd{height:58px;padding:0 12px}
+ .logo{height:36px;padding:4px 8px}.logo img{height:24px}
+ .ic.hm{display:none}
+ .hero{padding:28px 16px 0}
+ .h1{font-size:clamp(48px,15cqi,68px)}
+ .lead{font-size:15px}
+ .cta .btn{flex:1;justify-content:center;padding:14px 10px;font-size:14px;white-space:nowrap}
+ .scene{min-height:330px}
+ .hbar{gap:10px}.scroll{display:none}
+ .sec{padding:40px 16px}
+ .sports{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sport{min-height:130px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card .bd2{padding:10px}
+ .nm{font-size:13px}
+ .now{font-size:15px}
+ .qa{display:none}
+ .frames{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vs{grid-template-columns:minmax(0,1fr)}
+ .acc{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .combo{grid-template-columns:minmax(0,1fr)}
+ .ben{grid-template-columns:minmax(0,1fr)}
+ .ft{grid-template-columns:minmax(0,1fr);padding:40px 16px 90px}
+ .bang{padding:24px;background:linear-gradient(170deg,#006a4e 0 55%,var(--navy) 55%)}
+ .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;bottom:0;z-index:30;background:var(--navy);border-top:1px solid var(--bd);padding:6px 0 8px}
+ .tabbar button{background:none;border:0;color:#9fb0c6;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+ .tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+ .tabbar button[aria-current=page]{color:var(--lime)}
+ .gal{grid-template-columns:minmax(0,1fr)}
+ .th{flex-direction:row;order:2}.th button{width:60px}
+ .main{min-height:360px}
+ .buy{grid-template-columns:minmax(0,1fr)}
+ .sticky{position:sticky;bottom:62px;background:#fff;border-top:1px solid var(--bl);padding:10px 0;z-index:10}
+ .row2{grid-template-columns:minmax(0,1fr)}
+ .box{padding:16px}
+}
+</style>
+
+</head><body>
+<div class="rv" role="toolbar" aria-label="Review controls">
+  <b>MORISE · PROTOTYPE v0.1</b>
+  <div class="grp" id="scr" aria-label="Screens"></div>
+  <div class="grp" id="vps" aria-label="Viewport"></div>
+  <small>Design preview in HTML, not a Figma file. Sample products and prices. Yellow tags mark business data still needed.</small>
+</div>
+<div class="stage"><div class="wrap" id="wrap"><div class="vp" id="vp"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tk=n=>'৳'+n.toLocaleString('en-IN');
+const P=[
+ {id:'rm-h',n:'Real Madrid Home Jersey 26/27',t:'Real Madrid',lg:'La Liga',s:'26/27',ed:'Player Edition',sl:'Half sleeve',p:1290,r:1450,c:['#ffffff','#f1f3f6','#c9a54a','plain'],tags:['3D View','Customizable'],sz:{S:1,M:1,L:1,XL:1,'2XL':0},kit:'Home'},
+ {id:'bar-h',n:'Barcelona Home Jersey 26/27',t:'Barcelona',lg:'La Liga',s:'26/27',ed:'Fan Edition',sl:'Half sleeve',p:890,c:['#a50044','#004d98','#edbb00','stripes'],tags:['Customizable'],sz:{S:1,M:1,L:1,XL:1,'2XL':1},kit:'Home'},
+ {id:'arg-h',n:'Argentina Home Jersey',t:'Argentina',lg:'Nations',s:'2026',ed:'Fan Edition',sl:'Half sleeve',p:950,r:1100,c:['#ffffff','#75aadb','#1b2a4a','stripes'],tags:['New'],sz:{S:1,M:1,L:1,XL:0,'2XL':0},kit:'Home'},
+ {id:'ban-c',n:'Bangladesh Cricket ODI Jersey',t:'Bangladesh',lg:'Cricket',s:'2026',ed:'Fan Edition',sl:'Half sleeve',p:850,c:['#006a4e','#00553f','#f42a41','sash'],tags:['New','Customizable'],sz:{S:1,M:1,L:1,XL:1,'2XL':1},kit:'Home'},
+ {id:'liv-a',n:'Liverpool Away Jersey 26/27',t:'Liverpool',lg:'Premier League',s:'26/27',ed:'Player Edition',sl:'Full sleeve',p:1390,c:['#0b1b2b','#0b1b2b','#00cfea','plain'],tags:['3D View'],sz:{S:0,M:1,L:1,XL:1,'2XL':0},kit:'Away'},
+ {id:'mci-h',n:'Manchester City Home Jersey',t:'Manchester City',lg:'Premier League',s:'26/27',ed:'Fan Edition',sl:'Half sleeve',p:890,c:['#6cabdd','#6cabdd','#1c2c5b','plain'],tags:[],sz:{S:1,M:1,L:1,XL:1,'2XL':1},kit:'Home'},
+ {id:'bra-r',n:'Brazil 2002 Retro Jersey',t:'Brazil',lg:'Retro',s:'2002',ed:'Retro',sl:'Half sleeve',p:990,c:['#ffdf00','#ffdf00','#009c3b','plain'],tags:['Retro'],sz:{S:1,M:1,L:1,XL:1,'2XL':1},kit:'Home'},
+ {id:'ars-t',n:'Arsenal Third Jersey 26/27',t:'Arsenal',lg:'Premier League',s:'26/27',ed:'Fan Edition',sl:'Half sleeve',p:890,c:['#2e3a4f','#2e3a4f','#c6ff32','hoops'],tags:[],sz:{S:0,M:0,L:0,XL:0,'2XL':0},kit:'Third'},
+];
+const ACC=[['Training shorts',490,'shorts'],['Grip socks',250,'socks'],['Match football',1450,'ball'],['Shin guards',390,'shin'],['Kit bag',1290,'bag'],['Bottle 750ml',350,'bottle']];
+let st={scr:'home',vp:'fit',cart:[{id:'rm-h',size:'M',qty:1,name:'RAFI',num:'10',fee:250},{id:'ban-c',size:'L',qty:1}],wish:new Set(['arg-h']),drawer:false,mega:null,hero:0,teamTab:'clubs',lg:'All',cz:{id:'rm-h',name:'RAFI',num:'10',font:'Block',col:'#071526',badge:false,size:'M',view:'back'},kit:{sport:'Football',on:new Set(['Training shorts','Grip socks','Match football'])},pdp:{id:'rm-h',size:'M',ed:'Player Edition',sl:'Half sleeve',q:1,img:0},filt:new Set(['Size: M'])};
+try{const v=localStorage.getItem('ms-vp');if(v)st.vp=v}catch(e){}
+const byId=id=>P.find(p=>p.id===id);
+/* ---------- jersey drawing ---------- */
+let uid=0;
+function J(c,o={}){const [b,sl,tr,pat]=c;const id='j'+(uid++);const back=o.back;const nm=(o.name||'').slice(0,12),nu=o.num||'';const ink=o.ink||(lum(b)>.6?'#071526':'#ffffff');
+ let pt='';
+ if(pat==='stripes')for(let x=58;x<146;x+=18)pt+=`<rect x="${x}" y="0" width="9" height="230" fill="${sl}"/>`;
+ if(pat==='hoops')for(let y=70;y<210;y+=26)pt+=`<rect x="0" y="${y}" width="200" height="11" fill="${tr}" opacity=".85"/>`;
+ if(pat==='sash')pt=`<path d="M40 60 L80 60 L170 210 L130 210Z" fill="${tr}"/>`;
+ return `<svg viewBox="0 0 200 225" role="img" aria-label="${o.al||'Jersey illustration'}"><defs><clipPath id="${id}"><path d="M60 22 L84 12 Q100 ${back?18:30} 116 12 L140 22 L148 72 L148 208 Q100 216 52 208 L52 72Z"/></clipPath><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>
+ <ellipse cx="100" cy="219" rx="${o.sh?62:0}" ry="5" fill="#000" opacity=".25"/>
+ <path d="M60 22 L14 56 L36 90 L52 76Z" fill="${sl}"/><path d="M140 22 L186 56 L164 90 L148 76Z" fill="${sl}"/>
+ <path d="M14 56 L36 90 L40 84 L19 52Z" fill="${tr}"/><path d="M186 56 L164 90 L160 84 L181 52Z" fill="${tr}"/>
+ <path d="M60 22 L84 12 Q100 ${back?18:30} 116 12 L140 22 L148 72 L148 208 Q100 216 52 208 L52 72Z" fill="${b}"/>
+ <g clip-path="url(#${id})">${pt}<rect width="200" height="225" fill="url(#${id}g)"/></g>
+ <path d="M84 12 Q100 ${back?18:30} 116 12" fill="none" stroke="${tr}" stroke-width="5"/>
+ ${back?`<text x="100" y="66" text-anchor="middle" font-family="${o.font==='Serif'?'Georgia,serif':"'Barlow Condensed',Impact,sans-serif"}" font-weight="800" font-size="${nm.length>9?15:19}" letter-spacing="1.5" fill="${o.col||ink}">${esc(nm)}</text><text x="100" y="${o.font==='Serif'?150:156}" text-anchor="middle" font-family="${o.font==='Serif'?'Georgia,serif':"'Barlow Condensed',Impact,sans-serif"}" font-weight="800" font-size="78" fill="${o.col||ink}">${esc(nu)}</text>`:`<path d="M112 58 l14 0 l0 12 q-7 6 -14 0z" fill="${tr}" opacity=".9"/><circle cx="76" cy="62" r="5" fill="${ink}" opacity=".55"/>${o.badge?'<rect x="150" y="40" width="0" height="0"/>':''}`}
+ ${o.badge&&!back?`<rect x="20" y="62" width="14" height="14" rx="3" fill="#c6ff32" transform="rotate(-34 27 69)"/>`:''}
+ </svg>`}
+function lum(h){const n=parseInt(h.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const I={search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',shirt:'<path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3c-1 2-2 2-4 2s-3 0-4-2z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+function obj(k){const m={shorts:'<path d="M30 20h40l6 50H56l-6-30-6 30H24z" fill="#0b1b2b" stroke="#c6ff32" stroke-width="2"/>',socks:'<path d="M40 10h16v45l14 14-8 10-24-20z" fill="#fff"/><rect x="40" y="18" width="16" height="6" fill="#00cfea"/>',ball:'<circle cx="50" cy="50" r="32" fill="#fff"/><path d="M50 32l12 9-5 14H43l-5-14z" fill="#0b1b2b"/>',shin:'<path d="M36 14q14-6 28 0v58q-14 10-28 0z" fill="#00cfea"/><path d="M42 26h16M42 36h16" stroke="#071526" stroke-width="3"/>',bag:'<rect x="18" y="34" width="64" height="40" rx="10" fill="#243247"/><path d="M36 34v-8h28v8" stroke="#c6ff32" stroke-width="4" fill="none"/>',bottle:'<rect x="40" y="22" width="20" height="56" rx="7" fill="#c6ff32"/><rect x="43" y="12" width="14" height="12" fill="#fff"/>',bat:'<path d="M46 8h8v30h-8z" fill="#8b5a2b"/><path d="M40 38h20l-2 54H42z" fill="#e8c38f"/>',racket:'<ellipse cx="50" cy="34" rx="20" ry="26" fill="none" stroke="#00cfea" stroke-width="4"/><path d="M50 60v32" stroke="#fff" stroke-width="5"/>',shoe:'<path d="M14 60q20-4 30-24l10 4q6 16 32 18v10H14z" fill="#fff"/><path d="M14 68h72v6H14z" fill="#c6ff32"/>'};return `<svg viewBox="0 0 100 100" aria-hidden="true">${m[k]||''}</svg>`}
+/* ---------- shared chrome ---------- */
+const ph=t=>`<span class="ph">${t}</span>`;
+function header(){const n=st.cart.reduce((a,c)=>a+c.qty,0);const items=['Home','Football','Cricket','Jerseys','Sportswear','Accessories','Customize','Offers'];
+ return `<div class="ann" role="region" aria-label="Announcements">Name & number printing on selected jerseys · Cash on Delivery across Bangladesh ${ph('delivery terms TBD')}</div>
+ <header class="hd"><button class="ic mob" aria-label="Open menu" data-go="menu">${ic('menu')}</button><a class="logo" href="#home" data-go="home" aria-label="Morise Sports home"><img src="assets/logo.png" alt="Morise Sports"></a>
+ <nav class="nav" aria-label="Main">${items.map(i=>`<button ${['Football','Cricket','Jerseys'].includes(i)?`aria-haspopup="true" aria-expanded="${st.mega===i}" data-mega="${i}"`:`data-go="${{Home:'home',Customize:'customize',Offers:'kit'}[i]||'shop'}"`}>${i}</button>`).join('')}</nav>
+ <div class="icons"><button class="ic" aria-label="Search" data-go="search">${ic('search')}</button><button class="ic hm" aria-label="Account">${ic('user')}</button><button class="ic hm" aria-label="Wishlist, ${st.wish.size} items">${ic('heart')}${st.wish.size?`<span class="cnt">${st.wish.size}</span>`:''}</button><button class="ic" aria-label="Bag, ${n} items" data-drawer>${ic('bag')}${n?`<span class="cnt">${n}</span>`:''}</button></div>
+ ${st.mega?mega(st.mega):''}</header>`}
+function mega(k){const M={Football:[['Leagues',['Premier League','La Liga','Serie A','Bundesliga','Ligue 1','Other leagues']],['Featured clubs',['Real Madrid','Barcelona','Man United','Man City','Liverpool','Arsenal','Bayern Munich','PSG']],['More football',['National teams','Retro jerseys','Player edition','Fan edition','Full sleeve','Kids']]],Cricket:[['Bangladesh',['ODI & T20 jerseys','Test whites','Training jerseys']],['International',['India','Pakistan','Australia','England','Sri Lanka']],['Gear',['Bats','Balls','Gloves','Caps']]],Jerseys:[['Editions',['Player edition','Fan edition','Kids','Retro','Customized']],['Sleeve',['Half sleeve','Full sleeve']],['Help',['Quality guide','Size guide']]]}[k];
+ return `<div class="mega" role="menu" aria-label="${k}">${M.map(([h,l])=>`<div><h4>${h}</h4>${l.map(x=>`<a href="#shop" data-go="shop" role="menuitem">${x}</a>`).join('')}</div>`).join('')}<div class="feat"><div style="width:110px;flex:none">${J(P[0].c)}</div><div><div class="eb">NEW SEASON</div><b style="font:800 26px var(--d);text-transform:uppercase;display:block">26/27 kits are in</b><button class="btn bp" style="margin-top:10px;padding:9px 14px" data-go="shop">Shop now</button></div></div></div>`}
+function tabbar(){const t=[['home','Home','home'],['shop','Shop','grid'],['customize','Customize','shirt'],['wish','Wishlist','heart'],['menu','Menu','menu']];return `<nav class="tabbar" aria-label="Quick">${t.map(([k,l,i])=>`<button data-go="${k}" ${st.scr===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</nav>`}
+function footer(){return `<footer class="ft"><div><a class="logo" style="width:max-content" href="#home" data-go="home"><img src="assets/logo.png" alt="Morise Sports"></a><p style="margin-top:14px;max-width:300px">Born to Play. Built to Win. Jerseys, sportswear and gear for every game in Bangladesh.</p><p>WhatsApp ${ph('+880 number')}<br>${ph('Showroom address')}<br>${ph('Trade licence no.')} · ${ph('Hours')}</p></div>
+ <div><h5>Shop</h5><a href="#shop" data-go="shop">Football</a><a href="#shop" data-go="shop">Cricket</a><a href="#shop" data-go="shop">Retro</a><a href="#customize" data-go="customize">Customize</a><a href="#kit" data-go="kit">Matchday Kit</a></div>
+ <div><h5>Help</h5><a href="#guide" data-go="guide">Quality guide</a><a href="#guide" data-go="guide">Size guide</a><a href="#home">Delivery</a><a href="#home">Returns & exchange</a><a href="#home">FAQ</a></div>
+ <div><h5>Stay in the game</h5><p>New kits and restocks, no spam.</p><form data-news><label for="nl" style="font-size:13px">Email</label><div style="display:flex;gap:6px;margin-top:4px"><input id="nl" class="in" type="email" placeholder="you@email.com" style="background:#0d2340;border-color:var(--bd);color:#fff"><button class="btn bp" style="padding:0 14px">Join</button></div><div id="nlm" class="hint" style="color:#9fb0c6;margin-top:6px" aria-live="polite"></div></form></div>
+ <div class="legal"><span>© 2026 Morise Sports</span><span>About · Contact · Privacy · Terms</span><span>Cash on Delivery · bKash/Nagad when approved</span></div></footer>`}
+function card(p){const off=p.r?Math.round((1-p.p/p.r)*100):0;const oos=Object.values(p.sz).every(v=>!v);
+ return `<article class="card"><div class="im" data-pdp="${p.id}" role="link" tabindex="0" aria-label="${p.n}">${J(p.c,{al:p.n})}<div class="bdg">${oos?'<span class="tag o">Out of stock</span>':''}${p.tags.map(t=>`<span class="tag ${t==='New'?'l':t==='3D View'?'c':''}">${t}</span>`).join('')}</div></div>
+ <button class="wish" aria-label="Save ${p.n}" aria-pressed="${st.wish.has(p.id)}" data-wish="${p.id}">${ic('heart')}</button>
+ <div class="bd2"><div class="meta">${p.t} · ${p.s} · ${p.ed} · ${p.sl}</div><div class="nm">${p.n}</div><div class="pr"><span class="now">${tk(p.p)}</span>${p.r?`<span class="was">${tk(p.r)}</span><span class="save">Save ${off}%</span>`:''}</div>
+ <div class="qa" role="group" aria-label="Quick add size">${Object.entries(p.sz).map(([s,v])=>`<button class="sz" ${v?'':'disabled'} data-qa="${p.id}|${s}">${s}</button>`).join('')}</div>
+ <button class="add" ${oos?'disabled':''} data-pdp="${p.id}">${oos?'Notify me':'Choose size'}</button></div></article>`}
+/* ---------- screens ---------- */
+const S={};
+S.home=()=>{const h=P[[0,1,3,4][st.hero]];return `
+<section class="hero" aria-label="Featured">
+ <div class="copy"><div class="eb">THE MORISE SPORTS EXPERIENCE</div><h1 class="h1">Born to play.<br><em>Built to win.</em></h1><p class="lead">Wear your passion. Discover statement jerseys, premium sportswear, and essential gear for every game.</p><div class="cta"><button class="btn bp" data-go="shop">Shop Jerseys</button><button class="btn bs" data-go="customize">Customize Your Jersey</button></div></div>
+ <div class="scene"><svg class="bgs" viewBox="0 0 800 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00cfea" stop-opacity=".45"/><stop offset="1" stop-color="#00cfea" stop-opacity="0"/></linearGradient><linearGradient id="beam2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6ff32" stop-opacity=".3"/><stop offset="1" stop-color="#c6ff32" stop-opacity="0"/></linearGradient><radialGradient id="pitch" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#0f3a2e"/><stop offset="1" stop-color="#071526"/></radialGradient></defs>
+ <path d="M330 0 L250 470 L470 470 L420 0Z" fill="url(#beam)"/><path d="M620 0 L520 470 L760 470 L700 0Z" fill="url(#beam2)"/>
+ <g fill="#dff9ff"><rect x="355" y="6" width="44" height="10" rx="3"/><rect x="640" y="6" width="44" height="10" rx="3"/></g>
+ <path d="M0 470 L800 470 L800 640 L0 640Z" fill="url(#pitch)"/>
+ <g stroke="#c6ff32" stroke-opacity=".35" fill="none"><path d="M120 640 L330 470 M680 640 L470 470 M0 560 L800 560"/><ellipse cx="400" cy="560" rx="150" ry="30"/></g>
+ <text x="780" y="440" text-anchor="end" font-family="Barlow Condensed,Impact" font-weight="800" font-size="190" fill="#fff" opacity=".04">MORISE</text>
+ ${Array.from({length:26},(_,i)=>{let s=(i+3)*16807%2147483647;const x=s%800,y=(s>>8)%460,r=1+(s>>3)%3;return `<circle cx="${x}" cy="${y}" r="${r/1.6}" fill="${i%3?'#00cfea':'#c6ff32'}" opacity=".5"/>`}).join('')}
+ </svg><div class="float">${J(h.c,{al:h.n,sh:1})}</div></div>
+ <div class="hbar"><div class="kits" role="group" aria-label="Featured jerseys">${[0,1,3,4].map((k,i)=>`<button class="kit" aria-label="${P[k].n}" aria-pressed="${st.hero===i}" data-hero="${i}">${J(P[k].c)}</button>`).join('')}</div><div><div class="cur">${h.n}</div>${h.t} · ${h.ed} · <b style="color:var(--lime)">${tk(h.p)}</b> · <a href="#product" data-pdp="${h.id}" style="color:#fff">View kit</a></div><div class="scroll">Scroll to explore ↓</div></div>
+</section>
+<section class="sec"><div class="sh"><h2 class="h2">Shop by <em>sport</em></h2><a class="more" href="#shop" data-go="shop">All categories</a></div>
+<div class="sports">${[['Football','ball',128],['Cricket','bat',46],['Badminton','racket',18],['Sportswear','shirt',64],['Accessories','bag',52],['Training','shoe',22]].map(([n,o,c])=>`<button class="sport" data-go="shop">${o==='shirt'?`<div style="width:64px;align-self:flex-end">${J(['#243247','#243247','#c6ff32','plain'])}</div>`:obj(o)}<div><b>${n}</b><br><small>${c} products</small></div></button>`).join('')}</div>
+<p class="hint" style="margin-top:10px">Only categories stocked at launch are shown. Product counts come live from the catalogue ${ph('sample counts')}</p></section>
+<section class="sec lt"><div class="sh"><h2 class="h2">Shop by <em>team</em></h2><div class="tabs" role="tablist">${[['clubs','Clubs'],['nations','National teams']].map(([k,l])=>`<button role="tab" aria-selected="${st.teamTab===k}" data-tt="${k}">${l}</button>`).join('')}</div></div>
+${st.teamTab==='clubs'?`<div class="leagues" role="group" aria-label="League">${['All','Premier League','La Liga','Serie A','Bundesliga','Ligue 1','Other'].map(l=>`<button class="chip" aria-pressed="${st.lg===l}" data-lg="${l}">${l}</button>`).join('')}</div>`:''}
+<div class="rail" tabindex="0" aria-label="Teams">${(st.teamTab==='clubs'?[['Real Madrid','La Liga',P[0].c],['Barcelona','La Liga',P[1].c],['Man City','Premier League',P[5].c],['Liverpool','Premier League',['#c8102e','#c8102e','#f6eb61','plain']],['Arsenal','Premier League',['#ef0107','#fff','#063672','plain']],['Chelsea','Premier League',['#034694','#034694','#fff','plain']],['Bayern Munich','Bundesliga',['#dc052d','#dc052d','#0066b2','plain']],['PSG','Ligue 1',['#004170','#004170','#da291c','sash']],['Juventus','Serie A',['#fff','#000','#000','stripes']],['AC Milan','Serie A',['#fb090b','#000','#000','stripes']]].filter(t=>st.lg==='All'||t[1]===st.lg):[['Argentina','',P[2].c],['Brazil','',P[6].c],['Portugal','',['#da291c','#046a38','#ffe900','plain']],['France','',['#002395','#002395','#fff','plain']],['Germany','',['#fff','#000','#dd0000','plain']],['Spain','',['#c60b1e','#c60b1e','#ffc400','plain']],['England','',['#fff','#fff','#cf081f','plain']],['Bangladesh','',P[3].c]]).map(([n,l,c])=>`<button class="team" data-go="shop">${J(c,{al:n})}<b>${n}</b><small>${l||'National team'}</small></button>`).join('')}</div>
+<p class="hint">Kit-colour tiles replace club crests until crest usage rights are confirmed.</p></section>
+<section class="sec"><div class="sh"><h2 class="h2">Trending <em>jerseys</em></h2><a class="more" href="#shop" data-go="shop">View all</a></div><div class="grid">${P.slice(0,4).map(card).join('')}</div></section>
+<section class="sec dk"><div class="show"><div><div class="eb">3D SHOWCASE · SCROLL-DRIVEN</div><h2 class="h2" style="font-size:clamp(44px,6cqi,84px)">More than<br><em>just a jersey.</em></h2><p class="lead">As you scroll, the jersey turns from front to side, the camera moves in on the collar and fabric, then the back turns to show the name and number area.</p><button class="btn bp" style="margin-top:18px" data-go="customize">Customize Your Jersey</button></div>
+<div class="frames">${[['Front','',0],['Side · fabric','',1],['Collar close-up','',2],['Back · name & number','',3]].map(([l,_,i])=>`<div class="fr"><svg viewBox="0 0 200 225" aria-hidden="true">${i===1?`<g transform="translate(100 0) scale(.55 1) translate(-100 0)">${J(P[0].c).replace(/<\/?svg[^>]*>/g,'')}</g>`:i===2?`<g transform="translate(-100 -10) scale(2)">${J(P[0].c).replace(/<\/?svg[^>]*>/g,'')}</g>`:J(P[0].c,{back:i===3,name:'MORISE',num:'7'}).replace(/<\/?svg[^>]*>/g,'')}</svg>${String(i+1).padStart(2,'0')} · ${l}</div>`).join('')}</div></div></section>
+<section class="sec lt"><div class="sh"><h2 class="h2">Player <em>vs</em> fan edition</h2><a class="more" href="#guide" data-go="guide">Full quality guide</a></div><div class="vs">${[['Fan edition','For the stands',P[1].c,[['Fit','Regular, true to size'],['Fabric',ph('supplier data')],['Badge','Stitched '+ph('verify per product')],['Sizes','S–2XL'],['From','৳850']]],['Player edition','For the pitch',P[0].c,[['Fit','Slim, athletic'],['Fabric',ph('supplier data')],['Badge','Heat-pressed '+ph('verify per product')],['Sizes','S–XL'],['From','৳1,190']]]].map(([h,s,c,rows])=>`<div class="vsc"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center"><div>${J(c)}</div><div><h3>${h}</h3><div class="meta">${s}</div></div></div><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`).join('')}</div><p class="hint" style="margin-top:10px">Values are filled from each product's supplier data. Nothing is claimed for all player or fan editions.</p></section>
+<section class="sec"><div class="bang"><div><div class="eb" style="color:#fff">BANGLADESH CRICKET</div><h2 class="h2" style="color:#fff">Red, green,<br>and ready.</h2><p style="color:#e5f3ee;max-width:420px">ODI, T20 and training jerseys for the Tigers' fans, with your name on the back.</p><button class="btn bp" style="margin-top:12px" data-pdp="ban-c">Shop the collection</button></div><div style="display:flex;gap:10px;justify-content:center"><div style="width:44%">${J(P[3].c)}</div><div style="width:44%">${J(P[3].c,{back:1,name:'SHAKIB',num:'75'})}</div></div></div></section>
+<section class="sec dk"><div class="custo"><div class="pv">${J(P[0].c,{back:1,name:st.cz.name,num:st.cz.num,col:st.cz.col,sh:1})}</div><div><div class="eb">JERSEY CUSTOMIZER</div><h2 class="h2" style="font-size:clamp(40px,5cqi,68px)">Your name.<br>Your number.<br><em>Your game.</em></h2><p class="lead">Type it and watch the jersey update. Fees are shown before you add to bag.</p><div class="row2" style="margin-top:16px"><div class="f"><label for="hn">Name</label><input id="hn" class="in" maxlength="12" value="${esc(st.cz.name)}" data-cz="name"></div><div class="f"><label for="hnum">Number</label><input id="hnum" class="in" inputmode="numeric" maxlength="2" value="${esc(st.cz.num)}" data-cz="num"></div></div><button class="btn bp" data-go="customize">Open full customizer</button></div></div></section>
+<section class="sec dk" style="padding-top:0">${kitBlock(true)}</section>
+<section class="sec"><div class="sh"><h2 class="h2">New <em>arrivals</em></h2><a class="more" href="#shop" data-go="shop">View all</a></div><div class="grid">${P.slice(4,8).map(card).join('')}</div></section>
+<section class="sec dk"><div class="sh"><h2 class="h2">Gear on the <em>podium</em></h2><span class="hint">Shared 3D viewer · studio turntables</span></div><div class="acc">${[['Match football','ball',1450],['Cricket bat','bat',3200],['Badminton racket','racket',2600],['Kit bag','bag',1290],['Training shoes','shoe',3900]].map(([n,o,p])=>`<div class="pl">${obj(o)}<b>${n}</b><div style="color:var(--lime);font-weight:800">${tk(p)}</div><button class="btn bs" style="padding:7px 12px;margin:8px 0;font-size:13px" data-go="shop">Shop now</button><div class="ped"></div></div>`).join('')}</div></section>
+<section class="sec lt"><div class="sh"><h2 class="h2">Combo <em>offers</em></h2><span class="hint">Savings are calculated from real regular prices</span></div><div class="combo">
+${[['Jersey + shorts','Any fan jersey and matching training shorts',['1 fan edition jersey','1 training shorts'],1240,1380,0],['Double up','Any 2 fan edition jerseys',['2 fan edition jerseys, any team'],1650,1780,0],['Cricket fan kit','Bangladesh jersey, cap and wristband',['1 Bangladesh jersey','1 cap','1 wristband'],1290,1450,1]].map(([n,d,l,p,r,x])=>`<div class="cb ${x?'exp':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font:800 24px var(--d);text-transform:uppercase">${n}</b>${x?'<span class="tag">Ended</span>':`<span class="save">Save ${tk(r-p)}</span>`}</div><div class="meta">${d}</div><ul>${l.map(i=>`<li>${i}</li>`).join('')}</ul><div class="pr"><span class="now">${tk(p)}</span><span class="was">${tk(r)}</span></div><button class="btn ${x?'bo':'bd'}" ${x?'disabled':''}>${x?'Offer ended':'Build this combo'}</button>${x?'<span class="hint">Expired state: card fades and the button is disabled. It hides automatically after the end date.</span>':''}</div>`).join('')}</div></section>
+<section class="sec"><div class="show"><div><h2 class="h2">The Morise <em>story</em></h2><p class="lead" style="color:var(--muted)">${ph('Brand story from the owner')} Morise Sports brings football and cricket kits, sportswear and gear to fans across Bangladesh, with honest product details and printing done to order.</p></div><div class="ben">${[['Cash on Delivery','Pay when it arrives'],['Delivery zones','Inside & outside Dhaka '+ph('fees TBD')],['Name & number','On selected jerseys '+ph('fee TBD')],['Exchange','Per our policy '+ph('terms TBD')]].map(([b,s])=>`<div><b>${b}</b><span class="meta">${s}</span></div>`).join('')}</div></div>
+<div class="note" style="margin-top:22px">Customer reviews section is designed but hidden until genuine, verified reviews exist.</div></section>
+<section class="sec lt"><div class="show" style="align-items:start"><h2 class="h2">Questions,<br><em>answered.</em></h2><div>${[['How long does delivery take?','Shown on every product page for your zone. '],['Can I print any name and number?','Up to 12 letters (A–Z, space, . \' -) and numbers 0–99 on jerseys marked Customizable. '],['What is the difference between player and fan editions?','Fit, fabric and badge application differ by product. See the quality guide.'],['How do I order on WhatsApp?','Add items to your bag, choose Order on WhatsApp at checkout, and send the prepared message. Your order is confirmed when we reply.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}${q.startsWith('How long')?ph('owner to confirm'):''}</p></details>`).join('')}</div></div></section>`};
+function kitBlock(home){const k=st.kit;const base=P[0];const items=ACC.filter(a=>k.on.has(a[0]));const sub=base.p+items.reduce((a,b)=>a+b[1],0);const disc=items.length>=3?Math.round(sub*.05):0;
+ const pos=[[18,24],[82,24],[16,74],[84,74],[50,88],[50,10]];
+ return `<div class="kitb"><div><div class="eb">BUILD YOUR MATCHDAY KIT</div><h2 class="h2" style="font-size:clamp(40px,5cqi,68px);margin-bottom:14px">Build your<br><em>matchday kit.</em></h2>
+ <div class="steps">${['1 Sport','2 Jersey','3 Add-ons','4 Preview','5 Add to bag'].map((s,i)=>`<span class="step ${i<4?'on':''}">${s}</span>`).join('')}</div>
+ <div class="orbit" aria-label="Kit preview"><div class="core">${J(base.c,{sh:1})}</div>${ACC.map((a,i)=>`<div class="it ${k.on.has(a[0])?'on':''}" style="left:${pos[i][0]}%;top:${pos[i][1]}%">${obj(a[2])}</div>`).join('')}</div></div>
+ <div><div class="tabs" role="tablist" style="margin-bottom:14px">${['Football','Cricket','Training'].map(s=>`<button role="tab" aria-selected="${k.sport===s}" data-ks="${s}">${s}</button>`).join('')}</div>
+ <div class="opt" style="margin-bottom:8px;cursor:default"><div style="width:42px">${J(base.c)}</div><span><b>${base.n}</b><br><small style="color:#9fb0c6">Size M · Player edition · Half sleeve</small></span><b>${tk(base.p)}</b></div>
+ <div class="opts">${ACC.map(a=>`<button class="opt" aria-pressed="${k.on.has(a[0])}" data-kit="${a[0]}"><span class="ck">${k.on.has(a[0])?'✓':''}</span><span>${a[0]}</span><b>${tk(a[1])}</b></button>`).join('')}</div>
+ <div class="pt"><div><span>Items (${items.length+1})</span><span>${tk(sub)}</span></div><div><span>Kit discount ${ph('rule TBD')}</span><span>${disc?'−'+tk(disc):'Add 3+ add-ons'}</span></div><div class="tot"><span>Estimated total</span><span>${tk(sub-disc)}</span></div></div>
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn bp" data-kitadd>Add kit to bag</button><button class="btn bs" data-kitreset>Reset</button>${home?'<button class="btn bs" data-go="kit">Open builder</button>':''}</div>
+ <p class="hint">Works without 3D: items appear in a grid with the same totals.</p></div></div>`}
+S.kit=()=>`<section class="sec dk">${kitBlock(false)}</section>`;
+S.shop=()=>`<section class="sec lt" style="padding-top:28px"><div class="crumb"><a href="#home" data-go="home">Home</a> / Football / Club jerseys</div><div class="sh" style="margin-bottom:12px"><h1 class="h2">Football club jerseys</h1><span class="meta">Template for all collection screens: Shop All, Clubs, Nations, Cricket, Retro, Player, Fan, Kids, Sportswear, Accessories, New, Best sellers</span></div>
+<div class="plp"><aside class="fil" aria-label="Filters"><b>Filters</b>${[['League',['Premier League','La Liga','Serie A','Bundesliga']],['Edition',['Player edition','Fan edition','Retro','Kids']],['Sleeve',['Half sleeve','Full sleeve']],['Availability',['In stock','Customizable','Has 3D view']]].map(([h,l])=>`<h4>${h}</h4>${l.map(x=>`<label class="ck2"><input type="checkbox" ${x==='In stock'?'checked':''}> ${x}</label>`).join('')}`).join('')}<h4>Size</h4><div class="qa" style="display:flex">${['S','M','L','XL','2XL'].map(s=>`<button class="sz" aria-pressed="${s==='M'}">${s}</button>`).join('')}</div><h4>Price</h4><input type="range" min="500" max="5000" value="2000" style="width:100%;accent-color:var(--navy)" aria-label="Maximum price"><div class="meta">৳500 – ৳2,000</div></aside>
+<div><div class="tb"><div class="active"><span class="meta">${P.length} results</span>${[...st.filt].map(f=>`<button class="chip" data-unf="${f}">${f} ✕</button>`).join('')}<button class="chip" data-clear>Clear all</button></div><div class="mfil"><button class="chip">Filters (2)</button><button class="chip">Sort</button></div><label class="meta">Sort <select class="in" style="height:38px;width:auto;font-size:14px"><option>Featured</option><option>Newest</option><option>Price: low to high</option><option>Price: high to low</option><option>Name A–Z</option></select></label></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(220px,46%),1fr))">${P.map(card).join('')}</div><div style="text-align:center;margin-top:24px"><div class="meta">Showing 8 of 128</div><button class="btn bo" style="margin-top:8px">Load 24 more</button></div></div></div></section>`;
+S.product=()=>{const d=st.pdp,p=byId(d.id);const off=p.r?Math.round((1-p.p/p.r)*100):0;const views=[{},{back:1,name:'',num:''},{back:1,name:'MORISE',num:'7'}];
+ return `<section class="sec" style="padding-top:24px"><div class="crumb"><a href="#home" data-go="home">Home</a> / ${p.lg} / ${p.t}</div><div class="pdp">
+ <div class="gal"><div class="th">${['Front','Back','Name area'].map((l,i)=>`<button aria-label="${l}" aria-pressed="${d.img===i}" data-img="${i}">${J(p.c,views[i])}</button>`).join('')}</div>
+ <div class="main">${J(p.c,{...views[d.img],sh:1,al:p.n})}<div class="v3d"><button class="pill">↻ 360° view</button><button class="pill" style="background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--bl)">Fabric close-up</button></div></div></div>
+ <div><div class="meta">${p.t} · ${p.lg} · Season ${p.s}</div><h1 class="ttl">${p.n}</h1>
+ <div class="pr"><span class="now" style="font-size:26px">${tk(p.p)}</span>${p.r?`<span class="was" style="font-size:16px">${tk(p.r)}</span><span class="save">Save ${off}%</span>`:''}</div>
+ <div class="lbl">Kit</div><div class="kitt">${[['Home',P[0].c],['Away',P[4].c],['Third',P[7].c]].map(([k,c])=>`<button aria-pressed="${k===p.kit}">${J(c)}${k}</button>`).join('')}</div>
+ <div class="lbl">Edition <a href="#guide" data-go="guide">Player or fan?</a></div><div class="seg">${['Fan Edition','Player Edition'].map(e=>`<button aria-pressed="${d.ed===e}" data-ed="${e}">${e}</button>`).join('')}</div>
+ <div class="lbl">Sleeve</div><div class="seg">${['Half sleeve','Full sleeve'].map(e=>`<button aria-pressed="${d.sl===e}" data-sl="${e}">${e}</button>`).join('')}</div>
+ <div class="lbl">Size <a href="#guide" data-go="guide">Size guide</a></div><div class="qa" style="display:flex">${Object.entries(p.sz).map(([s,v])=>`<button class="sz" ${v?'':'disabled'} aria-pressed="${d.size===s}" data-psz="${s}">${s}</button>`).join('')}</div>
+ <div class="stock">● In stock in ${d.size}</div>
+ <div class="dl" style="background:#071526;color:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>Add name & number</b><br><small style="color:#9fb0c6">Live preview · from ৳250 ${ph('fee TBD')}</small></span><button class="btn bp" style="padding:9px 14px" data-go="customize">Personalize</button></div></div>
+ <div class="sticky"><div class="buy"><div class="qty"><button aria-label="Decrease" data-pq="-1">−</button><span>${d.q}</span><button aria-label="Increase" data-pq="1">+</button></div><button class="btn bd" data-padd>Add to bag · ${tk(p.p*d.q)}</button></div>
+ <div class="stk"><button class="btn bp" style="justify-content:center" data-buynow>Buy now</button><button class="btn bw" style="justify-content:center" data-go="checkout">Order on WhatsApp</button></div></div>
+ <div class="dl"><div><b>Delivery</b> Inside Dhaka ${ph('৳ fee · days')} · Outside Dhaka ${ph('৳ fee · days')}</div><div><b>Customized jerseys</b> add ${ph('n days')} processing</div><div><b>Exchange</b> ${ph('approved terms')}</div></div>
+ <div class="tabsx">${[['Description','Home kit for the 26/27 season. '+ph('Supplier description')],['Fabric, fit & care','Fit: slim (player edition). Fabric: '+ph('supplier data')+'. Care: wash inside out, cold, do not iron prints.'],['Delivery & returns',ph('Approved delivery and exchange terms')],['Customization terms','Preview is a visualization. Final print may vary slightly within production tolerance. Customized items are '+ph('exchange rule')+'.']].map(([h,t],i)=>`<details ${i?'':'open'}><summary>${h}</summary><p>${t}</p></details>`).join('')}</div></div></div></section>
+ <section class="sec lt"><div class="sh"><h2 class="h2">Complete your <em>kit</em></h2><button class="more" style="background:none;border:0;border-bottom:2px solid var(--lime)" data-go="kit">Build a matchday kit</button></div><div class="grid">${P.slice(1,5).map(card).join('')}</div></section>`};
+S.customize=()=>{const c=st.cz,p=byId(c.id);const v=valid();const fee=(c.name?150:0)+(c.num?100:0)+(c.badge?100:0);
+ return `<section class="sec dk" style="padding-top:28px"><div class="custo" style="align-items:start"><div><div class="pv" style="min-height:460px">${J(p.c,{back:c.view==='back',name:v.n?c.name:'',num:v.u?c.num:'',col:c.col,font:c.font,badge:c.badge,sh:1,al:'Jersey preview'})}
+ <div class="v3d"><div class="seg" style="border-color:var(--bd)">${['front','back'].map(x=>`<button aria-pressed="${c.view===x}" data-view="${x}" style="background:${c.view===x?'var(--lime)':'#0d2340'};color:${c.view===x?'var(--navy)':'#fff'}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><span class="pill" style="background:#0d2340">2D preview · 3D when supported</span></div></div>
+ <p class="hint" style="margin-top:10px">Preview is a visualization. Final print may vary slightly within production tolerance.</p></div>
+ <div><div class="eb">JERSEY CUSTOMIZER</div><h1 class="h2" style="font-size:clamp(40px,5cqi,64px);margin-bottom:16px">Your name.<br>Your number.<br><em>Your game.</em></h1>
+ <div class="f"><label for="cj">Jersey</label><select id="cj" class="in" data-czsel="id">${P.filter(x=>x.tags.includes('Customizable')).map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${x.n}</option>`).join('')}</select></div>
+ <div class="row2"><div class="f"><label for="cn">Name on back</label><input id="cn" class="in ${v.n?'':'bad'}" maxlength="12" value="${esc(c.name)}" data-cz="name" aria-describedby="cne"><span id="cne" class="${v.n?'hint':'errt'}">${v.n?`${c.name.length}/12 · A–Z, space, . ' -`:'Use letters, spaces, . \' - only'}</span></div>
+ <div class="f"><label for="cnu">Number</label><input id="cnu" class="in ${v.u?'':'bad'}" inputmode="numeric" maxlength="2" value="${esc(c.num)}" data-cz="num" aria-describedby="cnue"><span id="cnue" class="${v.u?'hint':'errt'}">${v.u?'0–99':'Enter 0 to 99'}</span></div></div>
+ <div class="row2"><div class="f"><label for="cf">Print font</label><select id="cf" class="in" data-czsel="font"><option ${c.font==='Block'?'selected':''}>Block</option><option ${c.font==='Serif'?'selected':''}>Serif</option></select></div><div class="f"><span style="font-weight:700;font-size:13px">Print colour</span><div class="sw" role="group" aria-label="Print colour">${[['#071526','Navy'],['#ffffff','White'],['#c6ff32','Lime'],['#c9a54a','Gold']].map(([h,n])=>`<button class="swc" style="background:${h}" aria-label="${n}" aria-pressed="${c.col===h}" data-col="${h}"></button>`).join('')}</div></div></div>
+ <label class="ck2" style="margin-bottom:12px"><input type="checkbox" ${c.badge?'checked':''} data-badge> League sleeve badge +৳100 ${ph('options per product')}</label>
+ <div class="f"><span style="font-weight:700;font-size:13px">Size</span><div class="qa" style="display:flex">${Object.entries(p.sz).map(([s,ok])=>`<button class="sz" ${ok?'':'disabled'} aria-pressed="${c.size===s}" data-csz="${s}">${s}</button>`).join('')}</div></div>
+ <div class="pt"><div><span>Jersey</span><span>${tk(p.p)}</span></div><div><span>Name</span><span>${c.name?tk(150):'—'}</span></div><div><span>Number</span><span>${c.num?tk(100):'—'}</span></div><div><span>Badge</span><span>${c.badge?tk(100):'—'}</span></div><div class="tot"><span>Total</span><span>${tk(p.p+fee)}</span></div></div>
+ <button class="btn bp" style="width:100%;justify-content:center;margin-top:12px" ${v.n&&v.u?'':'disabled'} data-czadd>Add customized jersey</button><p class="hint">Fees shown are sample values ${ph('owner to set')}. Each name/number combination is its own bag line.</p></div></div></section>`};
+function valid(){const c=st.cz;return {n:/^[A-Za-z .'-]{0,12}$/.test(c.name),u:c.num===''||(/^\d{1,2}$/.test(c.num))}}
+S.checkout=()=>{const t=totals();return `<section class="sec lt" style="padding-top:28px"><h1 class="h2" style="margin-bottom:18px">Checkout</h1><div class="co"><form data-co novalidate>
+ <div class="box"><h3><i>1</i>Contact</h3><div class="f"><label for="fn">Full name</label><input id="fn" class="in" autocomplete="name" value="Rafi Ahmed"></div><div class="row2"><div class="f"><label for="mb">Mobile number</label><input id="mb" class="in" inputmode="tel" value="01712345678"><span class="hint">11 digits, starting 01</span></div><div class="f"><label for="em">Email (optional)</label><input id="em" class="in" type="email"></div></div></div>
+ <div class="box"><h3><i>2</i>Delivery</h3><div class="row2"><div class="f"><label for="dv">Division</label><select id="dv" class="in" data-dv>${Object.keys(DIV).map(d=>`<option ${d===st.dv?'selected':''}>${d}</option>`).join('')}</select></div><div class="f"><label for="ds">District</label><select id="ds" class="in" data-ds>${DIV[st.dv].map(d=>`<option ${d===st.ds?'selected':''}>${d}</option>`).join('')}</select></div></div>
+ <div class="f"><label for="ar">Area / Upazila</label><input id="ar" class="in" value="${st.dv==='Dhaka'?'Dhanmondi':''}"></div><div class="f"><label for="ad">Full address</label><textarea id="ad" class="in" style="height:72px;padding-top:10px">House 12, Road 5</textarea></div><div class="row2"><div class="f"><label for="lm">Landmark (optional)</label><input id="lm" class="in"></div><div class="f"><label for="on">Order notes (optional)</label><input id="on" class="in"></div></div>
+ <div class="note">Delivery zone: <b>${t.zone}</b> · fee ${tk(t.del)} ${ph('demo value')} · estimate ${ph('owner to set')}</div></div>
+ <div class="box"><h3><i>3</i>Payment</h3><div class="pay">${[['cod','Cash on Delivery','Pay the rider when your order arrives.'],['wa','Order on WhatsApp','We prepare the message; you send it. Confirmed when we reply.']].map(([v,l,s])=>`<label><input type="radio" name="pm" value="${v}" ${st.pm===v?'checked':''} data-pm="${v}"><span><b>${l}</b><br><span class="meta">${s}</span></span></label>`).join('')}<label class="off"><input type="radio" disabled><span><b>bKash / Nagad</b><br><span class="meta">Shown only after payment integration is approved</span></span></label></div></div>
+ <button class="btn bp" style="width:100%;justify-content:center;font-size:17px;padding:16px">${st.pm==='wa'?'Prepare WhatsApp order':'Place order request'} · ${tk(t.tot)}</button></form>
+ <aside class="sum"><div class="box"><h3>Order summary</h3>${st.cart.map(li).join('')||'<p class="meta">Your bag is empty.</p>'}${sumRows(t)}</div><div class="warn">Option A (frontend MVP): no account or tracking; the order is confirmed by Morise Sports on WhatsApp. Option B adds a real order number and tracking.</div></aside></div></section>`};
+const DIV={Dhaka:['Dhaka','Gazipur','Narayanganj','Tangail'],Chattogram:['Chattogram',"Cox's Bazar",'Cumilla'],Rajshahi:['Rajshahi','Bogura'],Khulna:['Khulna','Jashore'],Sylhet:['Sylhet','Moulvibazar'],Barishal:['Barishal'],Rangpur:['Rangpur','Dinajpur'],Mymensingh:['Mymensingh']};
+st.dv='Dhaka';st.ds='Dhaka';st.pm='cod';
+function totals(){const sub=st.cart.reduce((a,c)=>a+(byId(c.id).p+(c.fee||0))*c.qty,0);const fees=st.cart.reduce((a,c)=>a+(c.fee||0)*c.qty,0);const inD=st.dv==='Dhaka'&&st.ds==='Dhaka';const del=st.cart.length?(inD?70:130):0;return {sub,fees,del,zone:inD?'Inside Dhaka':'Outside Dhaka',tot:sub+del}}
+function sumRows(t){return `<div class="pt"><div><span>Subtotal</span><span>${tk(t.sub-t.fees)}</span></div><div><span>Customization</span><span>${tk(t.fees)}</span></div><div><span>Delivery (${t.zone})</span><span>${tk(t.del)}</span></div><div class="tot"><span>Estimated total</span><span>${tk(t.tot)}</span></div></div>`}
+function li(c,i){const p=byId(c.id);return `<div class="li"><div class="tn">${J(p.c,c.name?{back:1,name:c.name,num:c.num}:{})}</div><div><b>${p.n}</b><div class="meta">${p.ed} · ${p.sl} · Size ${c.size}${c.name?`<br>Print: ${esc(c.name)} ${esc(c.num)} (+${tk(c.fee)})`:''}</div><div class="mini"><button aria-label="Decrease" data-lq="${i}|-1">−</button><span>${c.qty}</span><button aria-label="Increase" data-lq="${i}|1">+</button></div></div><div style="text-align:right"><b>${tk((p.p+(c.fee||0))*c.qty)}</b><br><button class="rm" data-rm="${i}">Remove</button></div></div>`}
+S.order=()=>{const t=totals();const m=`Hello Morise Sports!\nI would like to place the following order.\nCustomer Name: Rafi Ahmed\nPhone: 01712345678\nDelivery Address: House 12, Road 5, Dhanmondi, ${st.ds}, ${st.dv}\nORDER DETAILS\n${st.cart.map(c=>{const p=byId(c.id);return `Product: ${p.n}\nTeam: ${p.t}\nEdition: ${p.ed}\nSize: ${c.size}\nSleeve: ${p.sl}\n${c.name?`Custom Name: ${c.name}\nCustom Number: ${c.num}\n`:''}Quantity: ${c.qty}\nUnit Price: ${tk(p.p)}\nCustomization Fee: ${tk(c.fee||0)}\n`}).join('---\n')}Subtotal: ${tk(t.sub)}\nDelivery Charge: ${tk(t.del)}\nEstimated Total: ${tk(t.tot)}\nPayment Method: Cash on Delivery\nPlease confirm my order and delivery availability.\nThank you!`;
+ return `<section class="sec lt" style="padding-top:32px"><div class="center"><div class="eb" style="color:var(--navy)">STEP 2 OF 2</div><h1 class="h2" style="margin:6px 0 10px">Send your order on WhatsApp</h1><div class="warn" style="margin-bottom:14px"><b>Not confirmed yet.</b> Your order is confirmed only when Morise Sports replies on WhatsApp.</div><div class="msg" id="wam">${esc(m)}</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn bw" disabled title="Business number not supplied yet">Open WhatsApp ${ph('number needed')}</button><button class="btn bo" data-copy>Copy order details</button><span id="cpm" class="meta" aria-live="polite" style="align-self:center"></span></div>
+ <p class="meta" style="margin-top:14px">Link format: wa.me/&lt;business number&gt;?text=&lt;encoded message&gt;. Analytics logs WhatsAppOrderClick, never Purchase.</p></div></section>`};
+S.guide=()=>`<section class="sec dk"><div class="eb">JERSEY QUALITY GUIDE</div><h1 class="h2" style="font-size:clamp(40px,5.5cqi,72px)">Player or fan?<br><em>Pick your edition.</em></h1><p class="lead">Same club, same design. Fit, fabric and badge application differ, and we list the facts per product from our suppliers.</p></section>
+<section class="sec">${S.home().match(/<div class="vs">[\s\S]*?<\/table><\/div><\/div>/)[0]}
+<h2 class="h2" style="margin:40px 0 14px">Size <em>guide</em></h2><div class="tb"><div class="seg"><button aria-pressed="true">cm</button><button>inch</button></div><span class="meta">Measured flat · tolerance ±1 cm ${ph('supplier chart')}</span></div>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;border-bottom:2px solid var(--navy)"><th style="padding:8px">Size</th><th>Chest</th><th>Length</th><th>Shoulder</th><th>Sleeve</th></tr></thead><tbody>${[['S',96,70,44,20],['M',100,72,46,21],['L',106,74,48,22],['XL',112,76,50,23],['2XL',118,78,52,24]].map(r=>`<tr style="border-bottom:1px solid var(--bl)">${r.map((x,i)=>`<td style="padding:8px">${x}${i?' cm':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">Sample measurements for layout only. Every product links its own supplier chart.</p></section>`;
+S.search=()=>`<section class="sec lt" style="padding-top:28px"><div class="f" style="max-width:640px"><label for="sq">Search</label><input id="sq" class="in" value="messi 2015 pink" style="height:54px;font-size:18px"></div><div class="box center" style="max-width:640px"><div class="empty">${ic('search').replace('<svg','<svg style="width:70px;height:70px"')}<b>No results for "messi 2015 pink"</b><p>Try a team, league or season, or remove a word.</p><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${['Argentina','Barcelona','Retro','Bangladesh cricket'].map(x=>`<button class="chip" data-go="shop">${x}</button>`).join('')}</div></div></div>
+<h2 class="h2" style="margin:28px 0 14px;font-size:32px">Other states</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))">${[['Empty bag','Your bag is empty','Start with a team you love.','bag'],['Empty wishlist','Nothing saved yet','Tap the heart on any product.','heart'],['3D failed to load','Showing photos instead','The 3D viewer could not start on this device.','shirt'],['Filters too narrow','0 products match','Remove a filter to see more.','grid']].map(([h,b,s,i])=>`<div class="box"><div class="meta">${h}</div><div class="empty" style="padding:16px 0">${ic(i).replace('<svg','<svg style="width:56px;height:56px"')}<b>${b}</b>${s}</div></div>`).join('')}</div></section>
+<section class="e404"><div class="big">404</div><h1 class="h2" style="margin:10px 0">Off the pitch.</h1><p class="lead" style="margin:0 auto 18px">This page doesn't exist or was moved.</p><button class="btn bp" data-go="home">Back to home</button></section>`;
+S.menu=()=>`<section class="sec" style="padding-top:16px"><div class="f"><label for="ms">Search</label><input id="ms" class="in" placeholder="Team, league, product"></div>${['Football','Cricket','Jerseys','Sportswear','Accessories'].map((x,i)=>`<details ${i?'':'open'}><summary style="font:800 24px var(--d);text-transform:uppercase">${x}</summary>${i?'':`<div style="display:grid;gap:6px;padding:8px 0 0 10px">${['Premier League','La Liga','Serie A','Bundesliga','Ligue 1','National teams','Retro'].map(l=>`<a href="#shop" data-go="shop" style="color:var(--ink)">${l}</a>`).join('')}</div>`}</details>`).join('')}<div style="display:grid;gap:8px;margin-top:16px"><button class="btn bd" data-go="customize">Customize a jersey</button><button class="btn bo" data-go="kit">Build a matchday kit</button><button class="btn bw">WhatsApp us ${ph('number')}</button></div></section>`;
+S.wish=()=>`<section class="sec lt" style="padding-top:28px"><h1 class="h2" style="margin-bottom:16px">Wishlist</h1><div class="grid">${P.filter(p=>st.wish.has(p.id)).map(card).join('')||''}</div>${st.wish.size?'':'<div class="empty"><b>Nothing saved yet</b>Tap the heart on any product.</div>'}<p class="hint" style="margin-top:10px">Saved on this device (Option A) or to your account (Option B).</p></section>`;
+function drawer(){const t=totals();return `<div class="ov" data-close><aside class="drawer" role="dialog" aria-modal="true" aria-label="Your bag"><header><b>Your bag</b><button class="ic" style="color:var(--navy)" aria-label="Close bag" data-close>${ic('x')}</button></header><div class="dbody">${st.cart.length?st.cart.map(li).join(''):'<div class="empty">'+ic('bag').replace('<svg','<svg style="width:70px;height:70px"')+'<b>Your bag is empty</b>Start with a team you love.</div>'}</div>${st.cart.length?`<div class="dfoot">${sumRows(t)}<button class="btn bp" style="justify-content:center" data-go="checkout">Checkout</button><button class="btn bo" style="justify-content:center" data-go="checkout">Order on WhatsApp</button></div>`:''}</aside></div>`}
+/* ---------- render & frame ---------- */
+const SCR=[['home','Home'],['shop','Collection'],['product','Product'],['customize','Customizer'],['kit','Matchday Kit'],['checkout','Checkout'],['order','WhatsApp order'],['guide','Quality & size'],['search','Empty & 404'],['menu','Mobile menu']];
+const VPS=[['fit','Fit'],['1440','1440'],['1024','1024'],['768','768'],['390','390'],['360','360']];
+function render(){
+ $('#scr').innerHTML=SCR.map(([k,l])=>`<button aria-pressed="${st.scr===k}" data-scr="${k}">${l}</button>`).join('');
+ $('#vps').innerHTML=VPS.map(([k,l])=>`<button aria-pressed="${st.vp===k}" data-vp="${k}">${l}</button>`).join('');
+ const vp=$('#vp');const y=vp.parentElement.getBoundingClientRect().top;
+ vp.innerHTML=header()+'<main>'+S[st.scr]()+'</main>'+(st.scr==='menu'?'':footer())+tabbar()+(st.drawer?drawer():'');
+ fit();}
+function fit(){const wrap=$('#wrap'),vp=$('#vp');const pe=wrap.parentElement,cs=getComputedStyle(pe);const avail=pe.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const w=st.vp==='fit'?avail:+st.vp;const sc=Math.min(1,avail/w);vp.style.width=w+'px';vp.style.transform=`scale(${sc})`;wrap.style.width=(w*sc)+'px';wrap.style.height=(vp.scrollHeight*sc)+'px'}
+const ro=new ResizeObserver(()=>fit());ro.observe($('.stage'));
+const ro2=new ResizeObserver(()=>fit());ro2.observe($('#vp'));
+function go(k){if(k==='menu'||S[k]){st.scr=k;st.mega=null;st.drawer=false;try{history.replaceState(null,'','#'+k)}catch(e){location.hash=k}render();window.scrollTo({top:0})}}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-pdp],[data-close]');if(!t)return;const d=t.dataset;
+ if(t.tagName==='A'&&t.getAttribute('href')?.startsWith('#'))e.preventDefault();
+ if(d.close!==undefined&&(t.classList.contains('ov')?e.target===t:true)){if(t.classList.contains('ov')&&e.target!==t)return;st.drawer=false;return render()}
+ if(d.scr)return go(d.scr);
+ if(d.vp){st.vp=d.vp;try{localStorage.setItem('ms-vp',d.vp)}catch(_){}return render()}
+ if(d.go)return go(d.go==='search'?'search':d.go);
+ if(d.mega){st.mega=st.mega===d.mega?null:d.mega;return render()}
+ if(d.drawer!==undefined){st.drawer=true;return render()}
+ if(d.pdp){st.pdp={...st.pdp,id:d.pdp,img:0};const p=byId(d.pdp);st.pdp.ed=p.ed.includes('Player')?'Player Edition':'Fan Edition';st.pdp.sl=p.sl;st.pdp.size=Object.keys(p.sz).find(s=>p.sz[s])||'M';return go('product')}
+ if(d.hero){st.hero=+d.hero;return render()}
+ if(d.tt){st.teamTab=d.tt;return render()}
+ if(d.lg){st.lg=d.lg;return render()}
+ if(d.wish){st.wish.has(d.wish)?st.wish.delete(d.wish):st.wish.add(d.wish);return render()}
+ if(d.qa){const [id,s]=d.qa.split('|');st.cart.push({id,size:s,qty:1});st.drawer=true;return render()}
+ if(d.kit){st.kit.on.has(d.kit)?st.kit.on.delete(d.kit):st.kit.on.add(d.kit);return render()}
+ if(d.ks){st.kit.sport=d.ks;return render()}
+ if(d.kitreset!==undefined){st.kit.on=new Set();return render()}
+ if(d.kitadd!==undefined){st.cart.push({id:'rm-h',size:'M',qty:1});st.drawer=true;return render()}
+ if(d.img){st.pdp.img=+d.img;return render()}
+ if(d.ed){st.pdp.ed=d.ed;return render()}
+ if(d.sl){st.pdp.sl=d.sl;return render()}
+ if(d.psz){st.pdp.size=d.psz;return render()}
+ if(d.pq){st.pdp.q=Math.max(1,Math.min(10,st.pdp.q+ +d.pq));return render()}
+ if(d.padd!==undefined){st.cart.push({id:st.pdp.id,size:st.pdp.size,qty:st.pdp.q});st.drawer=true;return render()}
+ if(d.buynow!==undefined){st.cart=[{id:st.pdp.id,size:st.pdp.size,qty:st.pdp.q}];return go('checkout')}
+ if(d.view){st.cz.view=d.view;return render()}
+ if(d.col){st.cz.col=d.col;return render()}
+ if(d.csz){st.cz.size=d.csz;return render()}
+ if(d.czadd!==undefined){const c=st.cz;st.cart.push({id:c.id,size:c.size,qty:1,name:c.name.toUpperCase(),num:c.num,fee:(c.name?150:0)+(c.num?100:0)+(c.badge?100:0)});st.drawer=true;return render()}
+ if(d.lq){const [i,n]=d.lq.split('|');const c=st.cart[+i];c.qty=Math.max(1,Math.min(10,c.qty+ +n));return render()}
+ if(d.rm){st.cart.splice(+d.rm,1);return render()}
+ if(d.unf){st.filt.delete(d.unf);return render()}
+ if(d.clear!==undefined){st.filt.clear();return render()}
+ if(d.copy!==undefined){const m=$('#cpm');navigator.clipboard?.writeText($('#wam').textContent).then(()=>m.textContent='Copied.',()=>m.textContent='Copy failed. Select the text above.')}
+});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.cz){st.cz[d.cz]=e.target.value.toUpperCase().slice(0,d.cz==='num'?2:12);const pos=e.target.selectionStart,id=e.target.id;render();const el=document.getElementById(id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.czsel){st.cz[d.czsel]=e.target.value;render()}if(d.badge!==undefined){st.cz.badge=e.target.checked;render()}if(d.dv!==undefined){st.dv=e.target.value;st.ds=DIV[st.dv][0];render()}if(d.ds!==undefined){st.ds=e.target.value;render()}if(d.pm){st.pm=d.pm;render()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.co!==undefined)go('order');if(e.target.dataset.news!==undefined){$('#nlm').textContent='Sample form: newsletter provider not connected yet.'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(st.drawer||st.mega)){st.drawer=false;st.mega=null;render()}if(e.key==='Enter'&&e.target.dataset?.pdp){e.target.click()}});
+const h=location.hash.slice(1);if(S[h]||h==='menu')st.scr=h;
+render();
+}
+</script>
+
+</body></html>
