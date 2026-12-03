@@ -18,9 +18,17 @@ import { cn, taka } from '../lib/format';
 
 type Mode = 'detail' | 'grid';
 const N = LOOKS.length;
-const TURN_SPEED = 30; // degrees per second
+const TURN_SPEED = 24; // degrees per second: one full look (front, back, front) every 15 s
 const FILM_FRAMES = 24;
-const SIDE_SWEEP = 0.36; // 0 = even turn; higher = longer pause on the front and back photos
+const SWAY = 22; // the shirt never turns further than this from facing you, so it never goes paper-thin
+const FADE_HALF = 10; // degrees either side of 90°/270° over which the front and back photos crossfade
+
+/** Front-photo opacity for turntable angle a: 1 facing front, 0 facing back, a smooth crossfade between. */
+const frontOpacity = (a: number) => {
+  const c = Math.cos((a * Math.PI) / 180);
+  const t = Math.min(1, Math.max(0, 0.5 + c / (2 * Math.sin((FADE_HALF * Math.PI) / 180))));
+  return t * t * (3 - 2 * t);
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 
 interface Slot { x: number; y: number; scale: number; autoAlpha: number }
@@ -53,7 +61,7 @@ const Filmstrip = ({ look }: { look: Look }) => (
       const a = (f / FILM_FRAMES) * Math.PI * 2;
       return (
         <span key={f} className="grid h-4 w-2 place-items-center">
-          <img src={Math.cos(a) < 0 ? look.back : look.front} alt="" draggable={false} loading="lazy" className="h-3.5 w-3.5 max-w-none object-contain opacity-80" style={{ transform: `scaleX(${Math.max(0.14, Math.abs(Math.cos(a)))})` }} />
+          <img src={Math.cos(a) < 0 ? look.back : look.front} alt="" draggable={false} loading="lazy" className="h-3.5 w-3.5 max-w-none object-contain opacity-80" style={{ transform: `rotateY(${SWAY * Math.sin(2 * a)}deg)` }} />
         </span>
       );
     })}
@@ -72,6 +80,7 @@ export const HeroLookbook = ({ inView }: { inView: boolean }) => {
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const shadeRefs = useRef<(HTMLDivElement | null)[][]>([]);
+  const faceRefs = useRef<(HTMLDivElement | null)[][]>([]);
   const degRef = useRef<HTMLSpanElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -116,7 +125,7 @@ export const HeroLookbook = ({ inView }: { inView: boolean }) => {
       // A look that wraps from one edge to the other jumps while hidden instead of crossing the stage.
       const wraps = Math.abs(Number(gsap.getProperty(el, 'x')) - s.x) > box.w && s.autoAlpha === 0;
       if (wraps) gsap.set(el, s);
-      else gsap.to(el, { ...s, duration: big ? 1.05 : 0.4, ease: big ? 'expo.inOut' : 'power2.out', overwrite: 'auto' });
+      else gsap.to(el, { ...s, duration: big ? 1.4 : 0.4, ease: big ? 'power3.inOut' : 'power2.out', overwrite: 'auto' });
     });
   }, [index, mode, hover, box.w, box.h, size, mobile, reduced]);
 
@@ -126,9 +135,11 @@ export const HeroLookbook = ({ inView }: { inView: boolean }) => {
       if (i === index) return;
       const card = cardRefs.current[i];
       if (!card) return;
+      const faces = faceRefs.current[i];
+      faces?.forEach((el, face) => el && gsap.to(el, { opacity: face ? 0 : 1, duration: reduced ? 0 : 0.8, ease: 'power2.out' }));
       const r = Number(gsap.getProperty(card, 'rotationY')) || 0;
       if (r === 0) return;
-      gsap.to(card, { rotationY: r > 180 ? 360 : 0, duration: reduced ? 0 : 0.9, ease: 'power3.out', onComplete: () => { gsap.set(card, { rotationY: 0 }); } });
+      gsap.to(card, { rotationY: 0, duration: reduced ? 0 : 0.9, ease: 'power3.out' });
       shadeRefs.current[i]?.forEach((s) => s && gsap.to(s, { opacity: 0, duration: 0.4 }));
     });
     angle.current = 0;
@@ -155,11 +166,16 @@ export const HeroLookbook = ({ inView }: { inView: boolean }) => {
         shown = a;
         const i = indexRef.current;
         const card = cardRefs.current[i];
-        // Linger on the front and back photos and sweep quickly through side-on, where a flat photo has no depth.
-        const shown3d = a - ((SIDE_SWEEP * 180) / Math.PI) * Math.sin((2 * a * Math.PI) / 180);
-        if (card && !gsap.isTweening(card)) gsap.set(card, { rotationY: shown3d });
-        const side = Math.abs(Math.sin((shown3d * Math.PI) / 180));
-        shadeRefs.current[i]?.forEach((s) => { if (s) s.style.opacity = String(side * 0.55); });
+        // Soft turn: the shirt sways a little to each side and crossfades between its front and back photos
+        // instead of spinning edge-on (a flat photo has no depth side-on).
+        const sway = SWAY * Math.sin((2 * a * Math.PI) / 180);
+        if (card && !gsap.isTweening(card)) gsap.set(card, { rotationY: sway });
+        const f = frontOpacity(a);
+        const faces = faceRefs.current[i];
+        // Back photo stays solid underneath while the front fades over it, so the shirt is never see-through.
+        if (faces) { if (faces[0]) faces[0].style.opacity = String(f); if (faces[1]) faces[1].style.opacity = f > 0.999 ? '0' : '1'; }
+        const side = Math.abs(Math.sin((sway * Math.PI) / 180));
+        shadeRefs.current[i]?.forEach((s) => { if (s) s.style.opacity = String(side * 0.5); });
         if (degRef.current) degRef.current.textContent = `${String(Math.round(a) % 360).padStart(3, '0')}°`;
         if (markerRef.current && trackRef.current) markerRef.current.style.left = `${(a / 360) * (trackRef.current.clientWidth - 12)}px`;
       }
@@ -249,11 +265,11 @@ export const HeroLookbook = ({ inView }: { inView: boolean }) => {
           >
             <div
               ref={(el) => { cardRefs.current[i] = el; }}
-              className={cn('relative h-full w-full [transform-style:preserve-3d]', isCentre && 'cursor-grab active:cursor-grabbing')}
+              className={cn('relative h-full w-full drop-shadow-[0_28px_34px_rgba(0,0,0,0.45)]', isCentre && 'cursor-grab active:cursor-grabbing')}
               onPointerDown={isCentre ? (e) => startTurnDrag(e, false) : undefined}
             >
               {[l.front, l.back].map((src, face) => (
-                <div key={face} className="absolute inset-0 [backface-visibility:hidden]" style={face ? { transform: 'rotateY(180deg)' } : undefined}>
+                <div key={face} ref={(el) => { (faceRefs.current[i] ??= [])[face] = el; }} className="absolute inset-0" style={{ opacity: face ? 0 : 1, zIndex: face ? 0 : 1 }}>
                   <img
                     src={src}
                     alt={face ? '' : `${l.name} ${l.kit} jersey`}
@@ -261,7 +277,7 @@ export const HeroLookbook = ({ inView }: { inView: boolean }) => {
                     loading={i < 2 || i === N - 1 ? 'eager' : 'lazy'}
                     fetchPriority={i === 0 && !face ? 'high' : undefined}
                     decoding="async"
-                    className="h-full w-full object-contain drop-shadow-[0_28px_34px_rgba(0,0,0,0.45)]"
+                    className="h-full w-full object-contain"
                   />
                   <div
                     ref={(el) => { (shadeRefs.current[i] ??= [])[face] = el; }}
