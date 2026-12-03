@@ -15,7 +15,7 @@ export const STORE = {
   catalogIsSample: true,
   currency: 'BDT',
   email: { value: 'hello@morisesports.com', placeholder: true },
-  phone: { value: '', placeholder: true },
+  phone: { value: '01700-000000', placeholder: true },
   address: { value: 'Dhaka, Bangladesh', placeholder: true },
   hours: { value: 'Every day, 10 AM – 10 PM', placeholder: true },
   socials: {
@@ -26,11 +26,19 @@ export const STORE = {
 };
 
 /**
- * WhatsApp business number, digits only with country code (e.g. 8801XXXXXXXXX).
- * Set VITE_WHATSAPP_NUMBER in the environment. Empty means "not configured":
- * the Open WhatsApp button is disabled and customers can still copy their order.
+ * DUMMY number used until the owner gives the real one, so the WhatsApp flow works end to end.
+ * ⚠️ Not a Morise Sports number. Replace it by setting VITE_WHATSAPP_NUMBER (digits with
+ * country code, e.g. 8801XXXXXXXXX) or by editing this constant, before going live.
  */
-export const WHATSAPP_NUMBER: string = (import.meta.env.VITE_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+export const DEMO_WHATSAPP_NUMBER = '8801700000000';
+
+const envNumber = (import.meta.env.VITE_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+
+/** WhatsApp business number, digits only with country code. */
+export const WHATSAPP_NUMBER: string = envNumber || DEMO_WHATSAPP_NUMBER;
+
+/** true while the dummy number is in use; the UI then tags WhatsApp actions "Demo number". */
+export const WHATSAPP_IS_DEMO = WHATSAPP_NUMBER === DEMO_WHATSAPP_NUMBER;
 
 export interface DeliveryZone {
   id: string;

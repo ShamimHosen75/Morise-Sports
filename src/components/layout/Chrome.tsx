@@ -13,7 +13,7 @@ import { useCart } from '../../stores/cart';
 import { useWishlist } from '../../stores/wishlist';
 import { cartTotals, describeCustomization, lineTotal, resolveLines } from '../../lib/cart';
 import { taka, cn } from '../../lib/format';
-import { STORE, WHATSAPP_NUMBER } from '../../config/business';
+import { STORE, WHATSAPP_IS_DEMO } from '../../config/business';
 import { whatsappUrl } from '../../lib/whatsapp';
 import { ThemeToggle } from './Header';
 
@@ -286,7 +286,7 @@ export const Footer = () => {
           <p className="mt-4 max-w-sm text-sm text-white/70">Jerseys, custom printing and sports gear, delivered with Cash on Delivery across Bangladesh.</p>
           <div className="mt-5">
             {wa ? (
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa"><WhatsAppIcon /> Questions about an order? WhatsApp us</a>
+              <><a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa"><WhatsAppIcon /> Questions about an order? WhatsApp us</a>{WHATSAPP_IS_DEMO && <Placeholder label="Demo number" />}</>
             ) : (
               <p className="text-sm text-white/70">Questions about an order? WhatsApp us <Placeholder label="number not set" /></p>
             )}
@@ -330,7 +330,6 @@ export const Footer = () => {
           <p>Payment: Cash on Delivery · WhatsApp order</p>
         </div>
       </div>
-      {!WHATSAPP_NUMBER && <span className="sr-only">WhatsApp number is not configured yet.</span>}
     </footer>
   );
 };

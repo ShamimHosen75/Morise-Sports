@@ -9,7 +9,7 @@ import { WhatsAppIcon } from '../components/ui/icons';
 import { cartTotals, describeCustomization, lineTotal, resolveLines } from '../lib/cart';
 import { buildOrderMessage, whatsappUrl, type OrderCustomer } from '../lib/whatsapp';
 import { DIVISIONS, isValidBdPhone, normalizeBdPhone } from '../data/bangladesh';
-import { DELIVERY_ZONES, PAYMENT_METHODS, WHATSAPP_NUMBER, zoneForDistrict, type PaymentMethodId } from '../config/business';
+import { DELIVERY_ZONES, PAYMENT_METHODS, WHATSAPP_IS_DEMO, zoneForDistrict, type PaymentMethodId } from '../config/business';
 import { useDocumentTitle } from '../lib/hooks';
 import { taka, cn } from '../lib/format';
 import type { CartLine } from '../types';
@@ -310,7 +310,7 @@ export const OrderRequestPage = () => {
         {data.buyNow && <button className="sr-only" onClick={() => setBuyNow(null)}>Reset</button>}
       </div>
       <p className="mt-6 text-sm text-muted">Need to change something? <Link to={data.buyNow ? "/checkout?buy=now" : "/checkout"} className="font-bold text-link underline">Back to checkout</Link></p>
-      {!WHATSAPP_NUMBER && <span className="sr-only">WhatsApp number missing</span>}
+      {WHATSAPP_IS_DEMO && <p className="mt-4 text-[13px] text-muted">This preview uses a dummy WhatsApp number<Placeholder label="Demo number" />. Messages won’t reach Morise Sports until the real number is set.</p>}
     </div>
   );
 };

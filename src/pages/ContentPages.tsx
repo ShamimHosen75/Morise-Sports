@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CUSTOMIZATION_PROCESSING, DELIVERY_ZONES, RETURNS, STORE } from '../config/business';
+import { CUSTOMIZATION_PROCESSING, DELIVERY_ZONES, RETURNS, STORE, WHATSAPP_IS_DEMO } from '../config/business';
 import { CUSTOMIZATION } from '../config/customization';
 import { Placeholder } from '../components/ui/Placeholder';
 import { WhatsAppIcon } from '../components/ui/icons';
@@ -151,7 +151,8 @@ export const ContactPage = () => {
   return (
     <Page eyebrow="Company" title="Contact">
       <ul>
-        <li><strong>WhatsApp:</strong> {wa ? <a href={wa} target="_blank" rel="noopener noreferrer">Chat with us</a> : <>number coming soon<Placeholder label="needs number" /></>}</li>
+        <li><strong>WhatsApp:</strong> {wa ? <><a href={wa} target="_blank" rel="noopener noreferrer">Chat with us</a>{WHATSAPP_IS_DEMO && <Placeholder label="Demo number" />}</> : <>number coming soon<Placeholder label="needs number" /></>}</li>
+        <li><strong>Phone:</strong> {STORE.phone.value}<Placeholder show={STORE.phone.placeholder} label="Demo number" /></li>
         <li><strong>Email:</strong> {STORE.email.value}<Placeholder show={STORE.email.placeholder} /></li>
         <li><strong>Address:</strong> {STORE.address.value}<Placeholder show={STORE.address.placeholder} /></li>
         <li><strong>Hours:</strong> {STORE.hours.value}<Placeholder show={STORE.hours.placeholder} /></li>

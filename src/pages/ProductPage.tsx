@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Box, Minus, Plus, Ruler, Shirt, Truck } from 'lucide-react';
 import { EDITION_LABEL, PRODUCTS, productBySlug, teamBySlug } from '../data/catalog';
-import { DELIVERY_ZONES, CUSTOMIZATION_PROCESSING, STORE } from '../config/business';
+import { DELIVERY_ZONES, CUSTOMIZATION_PROCESSING, STORE, WHATSAPP_IS_DEMO } from '../config/business';
 import { ProductArt } from '../components/art/ProductArt';
 import { ProductGrid, WishButton } from '../components/commerce/ProductCard';
 import { JerseyStage } from '../components/three/JerseyStage';
@@ -164,7 +164,7 @@ export const ProductPage = () => {
               <Link to={`/customize/${product.slug}`} className="btn-outline"><Shirt className="h-4 w-4" /> Add name &amp; number</Link>
             )}
             {wa ? (
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa"><WhatsAppIcon /> Ask on WhatsApp</a>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa"><WhatsAppIcon /> Ask on WhatsApp{WHATSAPP_IS_DEMO && <span className="sr-only"> (demo number)</span>}</a>
             ) : (
               <button className="btn-wa" disabled title="WhatsApp number not configured yet"><WhatsAppIcon /> Ask on WhatsApp</button>
             )}
