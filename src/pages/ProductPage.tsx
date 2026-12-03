@@ -142,7 +142,7 @@ export const ProductPage = () => {
           <h1 className="mt-2 text-[34px] md:text-[48px]">{product.name}</h1>
           <div className="mt-3 flex items-center gap-2">
             <Price price={unit} regular={product.regularPrice} size="l" />
-            {STORE.catalogIsSample && <Placeholder label="Sample price" />}
+            {product.priceToConfirm ? <Placeholder /> : STORE.catalogIsSample && <Placeholder label="Sample price" />}
           </div>
           <p className="mt-3 text-fg/85">{product.description}</p>
           {product.edition && ['player', 'fan'].includes(product.edition) && (
