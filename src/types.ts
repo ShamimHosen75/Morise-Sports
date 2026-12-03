@@ -72,6 +72,10 @@ export interface Product {
   item?: ItemDesign;
   /** Real product photo (front view), served from /public. Falls back to drawn art when absent. */
   photo?: string;
+  /** Extra real photos (front first, then back and close-ups). When set, the product page shows these. */
+  gallery?: string[];
+  /** Kits of the same jersey (e.g. Home / Away / Third) share a group id; the product page lets shoppers switch between them. */
+  variantGroup?: string;
   description: string;
   details: string[];
 }

@@ -91,3 +91,18 @@ describe('WhatsApp order message', () => {
     expect(msg).toContain('Please confirm my order');
   });
 });
+
+describe('kit families', () => {
+  it('links Home, Away and Third kits with their own photos', async () => {
+    const { productBySlug, variantsOf } = await import('../data/catalog');
+    const rm = productBySlug('real-madrid-away-player-version-26-27')!;
+    expect(rm.name).toBe('Real Madrid Away Player Version 26/27');
+    expect(variantsOf(rm).map((v) => v.kit)).toEqual(['home', 'away', 'third']);
+    expect(rm.gallery).toHaveLength(3);
+    const fcb = productBySlug('barcelona-home-player-version-26-27')!;
+    expect(variantsOf(fcb).map((v) => v.name)).toEqual([
+      'FC Barcelona Home Player Version 26/27', 'FC Barcelona Away Player Version 26/27', 'FC Barcelona Third Player Version 26/27',
+    ]);
+    for (const v of [...variantsOf(rm), ...variantsOf(fcb)]) expect(v.photo).toBe(v.gallery![0]);
+  });
+});

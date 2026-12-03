@@ -8,7 +8,7 @@
  * which also drive the 3D jersey. Retro, cricket, Morise originals and accessories are still
  * sample products. `regularPrice` is only set where a real regular price exists.
  */
-import type { Combo, JerseyDesign, Product, SizeOption, Team } from '../types';
+import type { Combo, JerseyDesign, KitType, Product, SizeOption, Team } from '../types';
 import { PHOTOS } from './photos.generated';
 
 export const TEAMS: Team[] = [
@@ -65,6 +65,32 @@ const jersey = (
   };
 };
 
+const KIT_LABEL: Record<KitType, string> = { home: 'Home', away: 'Away', third: 'Third', special: 'Special' };
+
+/** One product per kit of a Player Version family, with its photo gallery from public/products/kits/. */
+const kitFamily = (
+  team: string,
+  teamName: string,
+  prefix: string,
+  group: string,
+  kits: { id: string; kit: KitType; photos: number; jersey: JerseyDesign }[],
+): Product[] =>
+  kits.map(({ id, kit, photos, jersey: design }) => {
+    const gallery = Array.from({ length: photos }, (_, i) => `/products/kits/${prefix}-${kit}-${i + 1}.webp`);
+    return jersey({
+      id, slug: `${team}-${kit}-player-version-26-27`, name: `${teamName} ${KIT_LABEL[kit]} Player Version 26/27`,
+      sport: 'football', team, edition: 'player', kit, season: '26/27', price: 1150, isNew: true, sleeves: ['half'],
+      photo: gallery[0], gallery, variantGroup: group, jersey: design,
+    });
+  });
+
+export const kitLabel = (k?: KitType) => (k ? KIT_LABEL[k] : '');
+
+/** Other kits of the same family, in Home / Away / Third order (includes the product itself). */
+export const variantsOf = (p: Product): Product[] =>
+  p.variantGroup ? PRODUCTS.filter((x) => x.variantGroup === p.variantGroup).sort((a, b) => KIT_ORDER.indexOf(a.kit!) - KIT_ORDER.indexOf(b.kit!)) : [];
+const KIT_ORDER: KitType[] = ['home', 'away', 'third', 'special'];
+
 export const PRODUCTS: Product[] = [
   // Football clubs (Jersey Freak BD range: names and prices from jerseyfreakbd.com, 2026-12-03)
   jersey({ id: 'p01', slug: 'real-madrid-away-26-27-player-full', name: 'Real Madrid 26/27 Away Jersey Full Sleeve - Player Edition', sport: 'football', team: 'real-madrid', edition: 'player', kit: 'away', season: '26/27', price: 1290, isNew: true, sleeves: ['full'],
@@ -89,6 +115,20 @@ export const PRODUCTS: Product[] = [
     jersey: { base: '#F7F7F5', secondary: '#E30613', trim: '#111111', pattern: 'sash', collar: 'crew' } }),
   jersey({ id: 'p24', slug: 'sheffield-united-home-24-25-fan', name: 'Sheffield United 24-25 Home Fan Half', sport: 'football', team: 'sheffield-united', edition: 'fan', kit: 'home', season: '24/25', price: 850, sleeves: ['half'],
     jersey: { base: '#EE2737', secondary: '#FFFFFF', trim: '#111111', pattern: 'stripes', collar: 'crew' } }),
+
+  // Player Version 26/27 kit families (photos supplied by the owner, 2026-12-03). Each kit is its own
+  // product so the cart, WhatsApp order and URL name the exact kit; `variantGroup` links them so the
+  // product page can switch Home / Away / Third. Price follows the other 26/27 player half-sleeve jerseys.
+  ...kitFamily('real-madrid', 'Real Madrid', 'rm', 'real-madrid-player-26-27', [
+    { id: 'p30', kit: 'home', photos: 2, jersey: { base: '#F7F7F5', secondary: '#ECECE8', trim: '#0F4D3F', pattern: 'plain', collar: 'crew' } },
+    { id: 'p31', kit: 'away', photos: 3, jersey: { base: '#0F4D45', secondary: '#13574E', trim: '#EDE6D2', pattern: 'plain', collar: 'v' } },
+    { id: 'p32', kit: 'third', photos: 2, jersey: { base: '#D4567A', secondary: '#C94A6F', trim: '#F4E9D8', pattern: 'plain', collar: 'v' } },
+  ]),
+  ...kitFamily('barcelona', 'FC Barcelona', 'fcb', 'barcelona-player-26-27', [
+    { id: 'p33', kit: 'home', photos: 3, jersey: { base: '#A50044', secondary: '#1D3C8F', trim: '#0B1A3A', pattern: 'stripes', collar: 'crew' } },
+    { id: 'p34', kit: 'away', photos: 3, jersey: { base: '#16131F', secondary: '#4B2A8A', trim: '#C9A86A', pattern: 'plain', collar: 'crew' } },
+    { id: 'p35', kit: 'third', photos: 3, jersey: { base: '#3FE0D0', secondary: '#36CDBE', trim: '#1B2A5C', pattern: 'plain', collar: 'crew' } },
+  ]),
 
   // Nations (World Cup 2026)
   jersey({ id: 'p11', slug: 'argentina-home-26-player', name: 'Argentina 2026 World Cup Home Kit Player Version Half', sport: 'football', team: 'argentina', edition: 'player', kit: 'home', season: '2026', price: 1190, isNew: true, sleeves: ['half'],
