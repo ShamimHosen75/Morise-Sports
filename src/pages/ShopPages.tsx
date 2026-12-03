@@ -49,6 +49,13 @@ export const OffersPage = () => {
           <p className="mt-2 max-w-lg text-white/75">Every offer shows its end date. Combo prices are confirmed by our team when you send your order.</p>
         </div>
       </div>
+      {COMBOS.length === 0 && (
+        <div className="container-page py-12">
+          <p className="text-lg">No combo offers right now.</p>
+          <p className="mt-1 text-muted">Every Fan Kit already comes with the matching shorts.</p>
+          <Link to="/c/fan-edition" className="btn-primary mt-5">Shop Fan Kits</Link>
+        </div>
+      )}
       <div className="container-page grid gap-5 py-10 md:grid-cols-2 lg:grid-cols-3">
         {COMBOS.map((c) => {
           const ended = c.endsAt < today;

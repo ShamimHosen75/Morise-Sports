@@ -39,5 +39,6 @@
 ## Other assets
 
 - Logo and favicon: supplied by the owner, used unchanged.
-- Drawn jersey and gear illustrations: generated in code (`src/components/art/jerseyArt.ts`).
+- Product images: only the real product photos above. The site shows no drawn or 3D-generated jerseys;
+  products without a photo are hidden until one is added (`PRODUCTS` in `src/data/catalog.ts`).
 - Fonts: Barlow Condensed, Manrope, Hind Siliguri (SIL Open Font License, via Fontsource).

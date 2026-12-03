@@ -3,7 +3,7 @@
  * Adding a sport or a collection means adding data here, not new pages.
  */
 import type { Product } from '../types';
-import { teamBySlug } from './catalog';
+import { COMBOS, PRODUCTS, TEAMS, teamBySlug } from './catalog';
 
 export interface Collection {
   slug: string;
@@ -15,7 +15,7 @@ export interface Collection {
 
 const isJersey = (p: Product) => p.type === 'jersey';
 
-export const COLLECTIONS: Collection[] = [
+const ALL_COLLECTIONS: Collection[] = [
   { slug: 'shop', title: 'Shop all', eyebrow: 'Everything', blurb: 'Jerseys, sportswear and gear in one place.', match: () => true },
   { slug: 'football', title: 'Football', eyebrow: 'Football', blurb: 'Club and national team jerseys, plus everything for match day.', match: (p) => p.sport === 'football' },
   { slug: 'clubs', title: 'Club jerseys', eyebrow: 'Football', blurb: 'Home, away and third kits from the big leagues.', match: (p) => isJersey(p) && teamBySlug(p.team)?.kind === 'club' },
@@ -23,6 +23,7 @@ export const COLLECTIONS: Collection[] = [
   { slug: 'cricket', title: 'Cricket', eyebrow: 'Cricket', blurb: 'Bangladesh cricket jerseys and cricket gear.', match: (p) => p.sport === 'cricket' || p.type === 'bat' },
   { slug: 'jerseys', title: 'All jerseys', eyebrow: 'Jerseys', blurb: 'Every jersey we stock, with name and number printing on most.', match: isJersey },
   { slug: 'player-edition', title: 'Player Edition', eyebrow: 'Jerseys', blurb: 'Slim athletic cut and lightweight match fabric.', match: (p) => p.edition === 'player' },
+  { slug: 'master-version', title: 'Master Version', eyebrow: 'Jerseys', blurb: 'Premium fan-style quality with stitched detailing.', match: (p) => p.edition === 'master' },
   { slug: 'fan-edition', title: 'Fan Edition', eyebrow: 'Jerseys', blurb: 'Relaxed regular fit for everyday wear.', match: (p) => p.edition === 'fan' },
   { slug: 'retro', title: 'Retro jerseys', eyebrow: 'Jerseys', blurb: 'Classic designs, made again.', match: (p) => p.edition === 'retro' },
   { slug: 'kids', title: 'Kids’ jerseys', eyebrow: 'Jerseys', blurb: 'Sized for young fans.', match: (p) => p.edition === 'kids' },
@@ -32,13 +33,17 @@ export const COLLECTIONS: Collection[] = [
   { slug: 'new-arrivals', title: 'New arrivals', eyebrow: 'Just landed', blurb: 'The latest kits and gear.', match: (p) => !!p.isNew },
 ];
 
+/** Collections with at least one listed product (a collection of products without photos is hidden). */
+export const COLLECTIONS: Collection[] = ALL_COLLECTIONS.filter((c) => PRODUCTS.some(c.match));
+
 export const collectionBySlug = (slug: string) => COLLECTIONS.find((c) => c.slug === slug);
 
-export const NAV = [
+const ALL_NAV = [
   { label: 'Football', to: '/c/football', children: [
     { label: 'Club jerseys', to: '/c/clubs' },
     { label: 'National teams', to: '/c/national-teams' },
     { label: 'Player Edition', to: '/c/player-edition' },
+    { label: 'Master Version', to: '/c/master-version' },
     { label: 'Fan Edition', to: '/c/fan-edition' },
     { label: 'Retro', to: '/c/retro' },
   ] },
@@ -58,3 +63,14 @@ export const NAV = [
   { label: 'Customize', to: '/customize' },
   { label: 'Offers', to: '/offers' },
 ];
+
+/** A link is shown only when its collection or team has listed products. */
+const live = (to: string) => {
+  const [, kind, slug] = to.split('/');
+  if (kind === 'c') return COLLECTIONS.some((c) => c.slug === slug);
+  if (kind === 'team') return TEAMS.some((t) => t.slug === slug);
+  if (kind === 'offers') return COMBOS.length > 0;
+  return true;
+};
+
+export const NAV = ALL_NAV.filter((n) => live(n.to)).map((n) => ('children' in n && n.children ? { ...n, children: n.children.filter((c) => live(c.to)) } : n));

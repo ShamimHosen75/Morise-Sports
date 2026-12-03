@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Box, ChevronLeft, ChevronRight, Minus, Plus, Ruler, Shirt, Truck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minus, Plus, Ruler, Shirt, Truck } from 'lucide-react';
 import { EDITION_LABEL, PRODUCTS, kitLabel, productBySlug, teamBySlug, variantsOf } from '../data/catalog';
 import { DELIVERY_ZONES, CUSTOMIZATION_PROCESSING, STORE, WHATSAPP_IS_DEMO } from '../config/business';
-import { ProductArt } from '../components/art/ProductArt';
 import { ProductGrid, WishButton } from '../components/commerce/ProductCard';
-import { JerseyStage } from '../components/three/JerseyStage';
 import { Dialog } from '../components/ui/Dialog';
 import { Price } from '../components/ui/Price';
 import { Placeholder } from '../components/ui/Placeholder';
@@ -25,13 +23,11 @@ export const ProductPage = () => {
   const navigate = useNavigate();
   const addToCart = useAddToCart();
   const setBuyNow = useCart((s) => s.setBuyNow);
-  const [side, setSide] = useState<'front' | 'back'>('front');
   const [shot, setShot] = useState(0);
   const [size, setSize] = useState('');
   const [sleeve, setSleeve] = useState<Sleeve | undefined>(product?.sleeves?.[0]);
   const [qty, setQty] = useState(1);
   const [sizeError, setSizeError] = useState(false);
-  const [viewer, setViewer] = useState(false);
   const [guide, setGuide] = useState(false);
   useDocumentTitle(product?.name ?? 'Product');
 
@@ -44,7 +40,6 @@ export const ProductPage = () => {
     setShot(0);
     setSleeve(product?.sleeves?.[0]);
     setQty(1);
-    setSide('front');
     setSizeError(false);
   }, [product]);
 
@@ -53,7 +48,7 @@ export const ProductPage = () => {
   const allOut = product.sizes.every((s) => !s.inStock);
   const unit = unitPriceFor(product, sleeve);
   const variants = variantsOf(product);
-  const gallery = product.gallery ?? [];
+  const gallery = product.gallery ?? (product.photo ? [product.photo] : []);
   const related = PRODUCTS.filter((p) => p.id !== product.id && (!p.variantGroup || p.variantGroup !== product.variantGroup) && (p.team === product.team || p.edition === product.edition) && p.type === product.type).slice(0, 4);
   const wa = whatsappUrl(buildProductMessage(product, size, sleeve === 'full' ? 'Full sleeve' : sleeve === 'half' ? 'Half sleeve' : undefined));
 
@@ -86,7 +81,8 @@ export const ProductPage = () => {
           <div className="image-well relative aspect-square overflow-hidden rounded-panel">
             {gallery.length > 0 ? (
               <>
-                <img src={gallery[shot]} alt={`${product.name}, photo ${shot + 1} of ${gallery.length}`} width={900} height={900} className="absolute inset-0 h-full w-full object-contain" draggable={false} />
+                <img key={gallery[shot]} src={gallery[shot]} alt={`${product.name}, photo ${shot + 1} of ${gallery.length}`} width={900} height={900} draggable={false}
+                  className="absolute inset-0 h-full w-full animate-[photo-in_.5s_cubic-bezier(.22,1,.36,1)_both] object-contain transition-transform duration-500 ease-out hover:scale-[1.08]" />
                 {gallery.length > 1 && (
                   <>
                     <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[12px] font-bold text-navy shadow-e1" aria-live="polite">{shot + 1} / {gallery.length}</span>
@@ -97,19 +93,12 @@ export const ProductPage = () => {
                   </>
                 )}
               </>
-            ) : (
-              <div className="absolute inset-[7%]"><ProductArt product={product} side={side} size={900} eager /></div>
-            )}
+            ) : null}
             <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
               {product.isNew && <span className="tag-new">New</span>}
               {product.customizable && <span className="tag-neutral">Customizable</span>}
             </div>
             <WishButton product={product} className="absolute right-3 top-3" />
-            {product.has3D && product.jersey && gallery.length === 0 && (
-              <button onClick={() => setViewer(true)} className="absolute bottom-3 left-1/2 inline-flex min-h-[44px] -translate-x-1/2 items-center gap-2 rounded-full bg-navy px-5 text-sm font-bold text-white shadow-e1 hover:bg-navy-raised">
-                <Box className="h-4 w-4 text-cyan" /> 360° 3D view
-              </button>
-            )}
           </div>
           {gallery.length > 0 ? (
             <div className="mt-3 flex flex-wrap items-center gap-3" role="group" aria-label="Photos">
@@ -118,22 +107,8 @@ export const ProductPage = () => {
                   <img src={g} alt="" width={160} height={160} loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
-              {product.has3D && product.jersey && (
-                <button onClick={() => setViewer(true)} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-navy px-5 text-sm font-bold text-white shadow-e1 hover:bg-navy-raised">
-                  <Box className="h-4 w-4 text-cyan" /> 360° 3D view
-                </button>
-              )}
             </div>
-          ) : product.type === 'jersey' && (
-            <div className="mt-3 flex gap-3" role="group" aria-label="Image view">
-              {(['front', 'back'] as const).map((s) => (
-                <button key={s} onClick={() => setSide(s)} aria-pressed={side === s} className={cn('image-well h-20 w-20 rounded-opt border-2 p-1.5', side === s ? 'border-navy dark:border-lime' : 'border-transparent')}>
-                  <ProductArt product={product} side={s} size={200} alt={`${s} view`} />
-                </button>
-              ))}
-            </div>
-          )}
-          {!product.photo && <p className="mt-2 text-[12px] text-muted">Illustration generated from the product’s colours. Photos coming soon.</p>}
+          ) : null}
         </div>
 
         {/* Buy box */}
@@ -258,12 +233,6 @@ export const ProductPage = () => {
         </div>
       )}
 
-      <Dialog open={viewer} onClose={() => setViewer(false)} title={`${product.name} · 3D view`} variant="full" className="bg-navy text-white">
-        <div className="stadium-bg flex h-full flex-col">
-          <JerseyStage product={product} sleeve={sleeve ?? 'half'} className="h-full" autoRotateDefault />
-          <p className="px-4 pb-4 text-center text-[12px] text-white/60">3D preview built from the product colours (placeholder model). Drag to rotate · pinch or +/− to zoom · Esc to close.</p>
-        </div>
-      </Dialog>
 
       <Dialog open={guide} onClose={() => setGuide(false)} title="Size guide">
         <div className="p-5"><SizeTable kids={product.edition === 'kids'} /></div>

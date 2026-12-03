@@ -122,7 +122,7 @@ const FAQS = [
   ['Can I print any name and number?', `Names up to ${CUSTOMIZATION.name.maxLength} letters (A–Z, space, . ' -) and numbers ${CUSTOMIZATION.number.min}–${CUSTOMIZATION.number.max}, on jerseys marked “Name & number printing”.`],
   ['Does the 3D preview show the exact print?', CUSTOMIZATION.disclaimer],
   ['Do I need an account?', 'No. Checkout works as a guest. Your bag and wishlist are saved on your device.'],
-  ['Can I use the site without 3D?', 'Yes. Choose “Simpler view (no 3D)” in the footer. Every product can still be browsed, customized in 2D and ordered.'],
+  ['Can I turn the animations off?', 'Yes. Choose “Less motion” in the footer. Every product can still be browsed, customized and ordered.'],
 ];
 
 export const FaqPage = () => (

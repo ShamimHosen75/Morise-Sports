@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Plus } from 'lucide-react';
 import type { Product } from '../../types';
-import { ProductArt } from '../art/ProductArt';
 import { Price } from '../ui/Price';
 import { Placeholder } from '../ui/Placeholder';
 import { EDITION_LABEL, teamBySlug } from '../../data/catalog';
@@ -63,15 +62,9 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
                 className={cn('absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-300 ease-ui', hover && 'opacity-100')} />
             )}
           </div>
-        ) : (
-          <div className={cn('absolute inset-[8%] transition-transform duration-300 ease-ui', hover && 'scale-105')}>
-            <ProductArt product={product} side={hover && product.type === 'jersey' ? 'back' : 'front'} size={480}
-              print={product.type === 'jersey' && hover ? { name: 'MORISE', number: '10', fontFamily: '"Barlow Condensed", Impact, sans-serif', fontWeight: 800, color: '#FFFFFF' } : undefined} alt="" />
-          </div>
-        )}
+        ) : null}
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {product.isNew && <span className="tag-new">New</span>}
-          {product.has3D && <span className="tag-3d">3D view</span>}
           {allOut && <span className="tag-sale">Out of stock</span>}
         </div>
       </Link>
