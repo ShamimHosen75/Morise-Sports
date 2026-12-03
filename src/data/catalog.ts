@@ -10,6 +10,7 @@
  */
 import type { Combo, JerseyDesign, KitType, Product, SizeOption, Team } from '../types';
 import { PHOTOS } from './photos.generated';
+import { JERSEY_NATION, type JerseyNationItem } from './jerseyNation.generated';
 
 export const TEAMS: Team[] = [
   { slug: 'real-madrid', name: 'Real Madrid', short: 'RMA', kind: 'club', sport: 'football', league: 'La Liga', colors: ['#FFFFFF', '#C9A13B'] },
@@ -20,6 +21,21 @@ export const TEAMS: Team[] = [
   { slug: 'al-ittihad', name: 'Al-Ittihad', short: 'ITT', kind: 'club', sport: 'football', league: 'Saudi Pro League', colors: ['#F2C500', '#111111'] },
   { slug: 'river-plate', name: 'River Plate', short: 'RIV', kind: 'club', sport: 'football', league: 'Liga Argentina', colors: ['#FFFFFF', '#E30613'] },
   { slug: 'sheffield-united', name: 'Sheffield United', short: 'SHU', kind: 'club', sport: 'football', league: 'Championship', colors: ['#EE2737', '#FFFFFF'] },
+  { slug: 'arsenal', name: 'Arsenal', short: 'ARS', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#EF0107', '#FFFFFF'] },
+  { slug: 'chelsea', name: 'Chelsea', short: 'CHE', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#034694', '#FFFFFF'] },
+  { slug: 'manchester-city', name: 'Manchester City', short: 'MCI', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#6CABDD', '#1C2C5B'] },
+  { slug: 'aston-villa', name: 'Aston Villa', short: 'AVL', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#670E36', '#95BFE5'] },
+  { slug: 'newcastle-united', name: 'Newcastle United', short: 'NEW', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#111111', '#FFFFFF'] },
+  { slug: 'brighton', name: 'Brighton & Hove Albion', short: 'BHA', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#0057B8', '#FFFFFF'] },
+  { slug: 'crystal-palace', name: 'Crystal Palace', short: 'CRY', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#1B458F', '#C4122E'] },
+  { slug: 'atletico-madrid', name: 'Atlético Madrid', short: 'ATM', kind: 'club', sport: 'football', league: 'La Liga', colors: ['#CB3524', '#FFFFFF'] },
+  { slug: 'bayern-munich', name: 'FC Bayern Munich', short: 'BAY', kind: 'club', sport: 'football', league: 'Bundesliga', colors: ['#DC052D', '#FFFFFF'] },
+  { slug: 'juventus', name: 'Juventus', short: 'JUV', kind: 'club', sport: 'football', league: 'Serie A', colors: ['#111111', '#FFFFFF'] },
+  { slug: 'inter-milan', name: 'Inter Milan', short: 'INT', kind: 'club', sport: 'football', league: 'Serie A', colors: ['#0068A8', '#111111'] },
+  { slug: 'napoli', name: 'Napoli', short: 'NAP', kind: 'club', sport: 'football', league: 'Serie A', colors: ['#12A0D7', '#FFFFFF'] },
+  { slug: 'roma', name: 'AS Roma', short: 'ROM', kind: 'club', sport: 'football', league: 'Serie A', colors: ['#8E1F2F', '#F0BC42'] },
+  { slug: 'al-nassr', name: 'Al Nassr', short: 'NSR', kind: 'club', sport: 'football', league: 'Saudi Pro League', colors: ['#FCD116', '#1E3A8A'] },
+  { slug: 'inter-miami', name: 'Inter Miami', short: 'MIA', kind: 'club', sport: 'football', league: 'MLS', colors: ['#F7B5CD', '#231F20'] },
   { slug: 'argentina', name: 'Argentina', short: 'ARG', kind: 'nation', sport: 'football', colors: ['#75AADB', '#FFFFFF'] },
   { slug: 'brazil', name: 'Brazil', short: 'BRA', kind: 'nation', sport: 'football', colors: ['#FFDF00', '#009C3B'] },
   { slug: 'portugal', name: 'Portugal', short: 'POR', kind: 'nation', sport: 'football', colors: ['#C8102E', '#046A38'] },
@@ -91,6 +107,50 @@ export const variantsOf = (p: Product): Product[] =>
   p.variantGroup ? PRODUCTS.filter((x) => x.variantGroup === p.variantGroup).sort((a, b) => KIT_ORDER.indexOf(a.kit!) - KIT_ORDER.indexOf(b.kit!)) : [];
 const KIT_ORDER: KitType[] = ['home', 'away', 'third', 'special'];
 
+
+/**
+ * The Jersey Nation 26/27 club range (thejerseynation.in, authorised by its owner; see
+ * docs/ASSET_LICENSES.md). Prices there are in Indian rupees; they are converted at about 1.40 BDT per
+ * INR and rounded to a price ending in 90, then tagged "To be confirmed" until the owner sets BDT prices.
+ */
+const INR_TO_BDT = 1.4;
+const toBdt = (inr: number) => Math.round((inr * INR_TO_BDT) / 100) * 100 - 10;
+const JN_EDITION = {
+  fan: { label: 'Fan Kit', copy: 'Fan Version set: jersey and matching shorts. Regular fit, true to size, durable everyday fabric with embroidered or woven logos.' },
+  master: { label: 'Master Version', copy: 'Master Version: premium fan-style quality with stitched detailing. Regular fit, true to size.' },
+  player: { label: 'Player Version', copy: 'Player Version: slim athletic cut in ultra-light match fabric with heat-pressed logos. Size up if you prefer a looser fit.' },
+} as const;
+const darken = (hex: string, f = 0.85) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+
+const jerseyNation = (it: JerseyNationItem, id: string): Product => {
+  const team = TEAMS.find((t) => t.slug === it.team)!;
+  const ed = JN_EDITION[it.edition];
+  const full = it.fullSleeveInr ? Math.round(((it.fullSleeveInr - it.priceInr) * INR_TO_BDT) / 50) * 50 : 0;
+  return jersey({
+    id, slug: `${it.team}-${it.kit}-${ed.label.toLowerCase().replace(/ /g, '-')}-26-27`,
+    name: `${team.name} ${KIT_LABEL[it.kit]} ${ed.label} 26/27`,
+    sport: 'football', team: it.team, edition: it.edition, kit: it.kit, season: '26/27',
+    price: toBdt(it.priceInr), priceToConfirm: true, isNew: true,
+    sleeves: full ? ['half', 'full'] : ['half'], ...(full ? { fullSleeveFee: full } : {}),
+    photo: it.gallery[0], gallery: it.gallery, variantGroup: `${it.team}-${it.edition}-26-27`,
+    jersey: { base: it.color, secondary: darken(it.color), trim: team.colors[1], pattern: 'plain', collar: 'crew' },
+    description: ed.copy,
+    details: [
+      `${team.name} ${KIT_LABEL[it.kit]} kit, 2026/27 season.`,
+      it.edition === 'fan' ? 'Set includes the jersey and matching shorts.' : 'Jersey only.',
+      'Price converted from the supplier’s INR price; to be confirmed.',
+      'Machine wash cold, inside out. Do not iron on printed areas.',
+    ],
+  });
+};
+
+const KIT_ORDER_JN: KitType[] = ['home', 'away', 'third'];
+const ED_ORDER: JerseyNationItem['edition'][] = ['player', 'master', 'fan'];
+const JN_PRODUCTS: Product[] = [...JERSEY_NATION]
+  .sort((a, b) => a.team.localeCompare(b.team) || ED_ORDER.indexOf(a.edition) - ED_ORDER.indexOf(b.edition) || KIT_ORDER_JN.indexOf(a.kit) - KIT_ORDER_JN.indexOf(b.kit))
+  .map((it, i) => jerseyNation(it, `jn${String(i + 1).padStart(3, '0')}`));
+
 export const PRODUCTS: Product[] = [
   // Football clubs (Jersey Freak BD range: names and prices from jerseyfreakbd.com, 2026-12-03)
   jersey({ id: 'p01', slug: 'real-madrid-away-26-27-player-full', name: 'Real Madrid 26/27 Away Jersey Full Sleeve - Player Edition', sport: 'football', team: 'real-madrid', edition: 'player', kit: 'away', season: '26/27', price: 1290, isNew: true, sleeves: ['full'],
@@ -129,6 +189,9 @@ export const PRODUCTS: Product[] = [
     { id: 'p34', kit: 'away', photos: 3, jersey: { base: '#16131F', secondary: '#4B2A8A', trim: '#C9A86A', pattern: 'plain', collar: 'crew' } },
     { id: 'p35', kit: 'third', photos: 3, jersey: { base: '#3FE0D0', secondary: '#36CDBE', trim: '#1B2A5C', pattern: 'plain', collar: 'crew' } },
   ]),
+
+  // The Jersey Nation 26/27 club range (see JN_PRODUCTS above)
+  ...JN_PRODUCTS,
 
   // Nations (World Cup 2026)
   jersey({ id: 'p11', slug: 'argentina-home-26-player', name: 'Argentina 2026 World Cup Home Kit Player Version Half', sport: 'football', team: 'argentina', edition: 'player', kit: 'home', season: '2026', price: 1190, isNew: true, sleeves: ['half'],
@@ -218,6 +281,7 @@ export const COMBOS: Combo[] = [
 
 export const EDITION_LABEL: Record<string, string> = {
   player: 'Player Edition',
+  master: 'Master Version',
   fan: 'Fan Edition',
   kids: 'Kids',
   retro: 'Retro',

@@ -1,5 +1,5 @@
 export type Sport = 'football' | 'cricket' | 'training' | 'accessories';
-export type Edition = 'player' | 'fan' | 'kids' | 'retro' | 'training' | 'custom';
+export type Edition = 'player' | 'master' | 'fan' | 'kids' | 'retro' | 'training' | 'custom';
 export type Sleeve = 'half' | 'full';
 export type KitType = 'home' | 'away' | 'third' | 'special';
 export type Pattern = 'plain' | 'stripes' | 'hoops' | 'sash' | 'halves' | 'pinstripe' | 'chevron' | 'shoulders';
@@ -61,6 +61,8 @@ export interface Product {
   price: number;
   /** Only set when an approved regular price exists. Never invented to show a discount. */
   regularPrice?: number;
+  /** Price converted from another currency and not yet confirmed by the owner; the UI tags it "To be confirmed". */
+  priceToConfirm?: boolean;
   sizes: SizeOption[];
   sleeves?: Sleeve[];
   /** Extra charge for full sleeve, if offered. */

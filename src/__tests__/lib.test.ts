@@ -106,3 +106,25 @@ describe('kit families', () => {
     for (const v of [...variantsOf(rm), ...variantsOf(fcb)]) expect(v.photo).toBe(v.gallery![0]);
   });
 });
+
+describe('Jersey Nation 26/27 range', () => {
+  it('adds every club kit with photos, converted BDT prices and no duplicate slugs', async () => {
+    const { PRODUCTS, productBySlug, variantsOf, teamBySlug } = await import('../data/catalog');
+    const jn = PRODUCTS.filter((p) => p.id.startsWith('jn'));
+    expect(jn.length).toBe(106);
+    expect(new Set(PRODUCTS.map((p) => p.slug)).size).toBe(PRODUCTS.length);
+    for (const p of jn) {
+      expect(teamBySlug(p.team)).toBeDefined();
+      expect(p.priceToConfirm).toBe(true);
+      expect(p.photo).toBe(p.gallery![0]);
+    }
+    const ars = productBySlug('arsenal-home-master-version-26-27')!;
+    expect(ars.price).toBe(990);
+    expect(ars.fullSleeveFee).toBe(200);
+    expect(variantsOf(ars).map((v) => v.kit)).toEqual(['home', 'away', 'third']);
+    expect(productBySlug('chelsea-away-fan-kit-26-27')!.price).toBe(890);
+    expect(productBySlug('napoli-home-player-version-26-27')!.price).toBe(1190);
+    // Real Madrid and Barcelona Player Version come from the owner's own photos, not this import.
+    expect(jn.some((p) => p.team === 'real-madrid' && p.edition === 'player')).toBe(false);
+  });
+});

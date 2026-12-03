@@ -4,6 +4,7 @@ import { Heart, Plus } from 'lucide-react';
 import type { Product } from '../../types';
 import { ProductArt } from '../art/ProductArt';
 import { Price } from '../ui/Price';
+import { Placeholder } from '../ui/Placeholder';
 import { EDITION_LABEL, teamBySlug } from '../../data/catalog';
 import { useWishlist } from '../../stores/wishlist';
 import { useUi } from '../../stores/ui';
@@ -68,7 +69,7 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
           <Link to={`/product/${product.slug}`} className="hover:underline">{product.name}</Link>
         </h3>
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <Price price={product.price} regular={product.regularPrice} />
+          <span><Price price={product.price} regular={product.regularPrice} />{product.priceToConfirm && <Placeholder label="TBC" />}</span>
           {!allOut && (
             <button onClick={() => setPicking((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full border border-line hover:bg-navy hover:text-white dark:hover:bg-lime dark:hover:text-navy" aria-label={`Quick add ${product.name}`} aria-expanded={picking}>
               <Plus className="h-4 w-4" />
