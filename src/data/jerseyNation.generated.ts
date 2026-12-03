@@ -71,7 +71,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "F.C Barcelona Away 26/27 Kit",
     "priceInr": 649,
-    "color": "#75717B",
+    "color": "#75727B",
     "gallery": [
       "/products/jn/barcelona-away-fan-1.webp"
     ]
@@ -104,7 +104,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Real Madrid Third 26/27 Kit",
     "priceInr": 649,
-    "color": "#CE6180",
+    "color": "#CE6181",
     "gallery": [
       "/products/jn/real-madrid-third-fan-1.webp"
     ]
@@ -115,7 +115,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Real Madrid Away 26/27 Kit",
     "priceInr": 649,
-    "color": "#476265",
+    "color": "#476365",
     "gallery": [
       "/products/jn/real-madrid-away-fan-1.webp"
     ]
@@ -173,7 +173,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "master",
     "title": "Real Madrid Home 26/27 Master Version",
     "priceInr": 699,
-    "color": "#E7E7EE",
+    "color": "#E6E6EE",
     "gallery": [
       "/products/jn/real-madrid-home-master-1.webp",
       "/products/jn/real-madrid-home-master-2.webp"
@@ -208,7 +208,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "FC Barcelona Home 26/27 Master Version",
     "priceInr": 699,
     "fullSleeveInr": 849,
-    "color": "#864C48",
+    "color": "#864B48",
     "gallery": [
       "/products/jn/barcelona-home-master-1.webp",
       "/products/jn/barcelona-home-master-2.webp"
@@ -260,7 +260,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Chelsea Away Player Version 26/27",
     "priceInr": 849,
     "fullSleeveInr": 1099,
-    "color": "#141414",
+    "color": "#141413",
     "gallery": [
       "/products/jn/chelsea-away-player-1.webp",
       "/products/jn/chelsea-away-player-2.webp"
@@ -298,7 +298,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Manchester United Away 26/27 Kit",
     "priceInr": 649,
-    "color": "#4A7CBF",
+    "color": "#497CBF",
     "gallery": [
       "/products/jn/manchester-united-away-fan-1.webp"
     ]
@@ -331,7 +331,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Ac Milan Home 26/27 Kit",
     "priceInr": 649,
-    "color": "#97344B",
+    "color": "#96354B",
     "gallery": [
       "/products/jn/ac-milan-home-fan-1.webp"
     ]
@@ -342,7 +342,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Manchester City Third 26/27 Kit",
     "priceInr": 649,
-    "color": "#D6DCE6",
+    "color": "#D5DCE6",
     "gallery": [
       "/products/jn/manchester-city-third-fan-1.webp"
     ]
@@ -367,7 +367,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Manchester United Home Player Version 26/27",
     "priceInr": 849,
     "fullSleeveInr": 1099,
-    "color": "#D72D4B",
+    "color": "#D72E4B",
     "gallery": [
       "/products/jn/manchester-united-home-player-1.webp",
       "/products/jn/manchester-united-home-player-2.webp"
@@ -392,7 +392,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Juventus Away 26/27 Kit",
     "priceInr": 649,
-    "color": "#E7B7C3",
+    "color": "#E8B7C3",
     "gallery": [
       "/products/jn/juventus-away-fan-1.webp"
     ]
@@ -404,7 +404,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "FC. Bayern Munich Third 26/27 Master Version",
     "priceInr": 699,
     "fullSleeveInr": 849,
-    "color": "#714C69",
+    "color": "#714C68",
     "gallery": [
       "/products/jn/bayern-munich-third-master-1.webp",
       "/products/jn/bayern-munich-third-master-2.webp"
@@ -417,7 +417,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Chelsea Home 26/27 Master Version",
     "priceInr": 699,
     "fullSleeveInr": 849,
-    "color": "#0C47B7",
+    "color": "#0B47B7",
     "gallery": [
       "/products/jn/chelsea-home-master-1.webp",
       "/products/jn/chelsea-home-master-2.webp"
@@ -467,7 +467,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Manchester United Home 26/27 Master Version",
     "priceInr": 699,
     "fullSleeveInr": 849,
-    "color": "#CB173A",
+    "color": "#CA173A",
     "gallery": [
       "/products/jn/manchester-united-home-master-1.webp",
       "/products/jn/manchester-united-home-master-2.webp"
@@ -566,7 +566,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Chelsea Home 26/27 Kit",
     "priceInr": 649,
-    "color": "#2756B2",
+    "color": "#2757B2",
     "gallery": [
       "/products/jn/chelsea-home-fan-1.webp"
     ]
@@ -591,7 +591,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Chelsea Home Player Version 26/27",
     "priceInr": 849,
     "fullSleeveInr": 1099,
-    "color": "#0943B1",
+    "color": "#0A43B2",
     "gallery": [
       "/products/jn/chelsea-home-player-1.webp",
       "/products/jn/chelsea-home-player-2.webp"
@@ -687,7 +687,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Liverpool Third 26/27 Kit",
     "priceInr": 649,
-    "color": "#635159",
+    "color": "#63515A",
     "gallery": [
       "/products/jn/liverpool-third-fan-1.webp"
     ]
@@ -750,7 +750,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Liverpool Home 26/27 Master Version",
     "priceInr": 699,
     "fullSleeveInr": 849,
-    "color": "#B34754",
+    "color": "#B44855",
     "gallery": [
       "/products/jn/liverpool-home-master-1.webp",
       "/products/jn/liverpool-home-master-2.webp"
@@ -784,7 +784,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Liverpool Home 26/27 Kit",
     "priceInr": 649,
-    "color": "#BD636F",
+    "color": "#BC626E",
     "gallery": [
       "/products/jn/liverpool-home-fan-1.webp"
     ]
@@ -809,7 +809,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Arsenal Home 26/27 Master Version",
     "priceInr": 699,
     "fullSleeveInr": 849,
-    "color": "#D23649",
+    "color": "#D33649",
     "gallery": [
       "/products/jn/arsenal-home-master-1.webp",
       "/products/jn/arsenal-home-master-2.webp"
@@ -821,7 +821,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "player",
     "title": "Inter Milan Home Player Version 26/27",
     "priceInr": 849,
-    "color": "#444A68",
+    "color": "#444968",
     "gallery": [
       "/products/jn/inter-milan-home-player-1.webp",
       "/products/jn/inter-milan-home-player-2.webp"
@@ -833,7 +833,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Inter Milan Home 26/27 Kit",
     "priceInr": 649,
-    "color": "#3D415A",
+    "color": "#3E425C",
     "gallery": [
       "/products/jn/inter-milan-home-fan-1.webp"
     ]
@@ -857,7 +857,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "title": "Chelsea Third Player Version 26/27",
     "priceInr": 849,
     "fullSleeveInr": 1099,
-    "color": "#F0EDEE",
+    "color": "#F0EDEF",
     "gallery": [
       "/products/jn/chelsea-third-player-1.webp",
       "/products/jn/chelsea-third-player-2.webp"
@@ -942,7 +942,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "master",
     "title": "Juventus Third 26/27 Master Version",
     "priceInr": 699,
-    "color": "#444141",
+    "color": "#454142",
     "gallery": [
       "/products/jn/juventus-third-master-1.webp",
       "/products/jn/juventus-third-master-2.webp"
@@ -954,7 +954,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "player",
     "title": "Inter Milan Third Player Version 26/27",
     "priceInr": 849,
-    "color": "#595D54",
+    "color": "#595D53",
     "gallery": [
       "/products/jn/inter-milan-third-player-1.webp",
       "/products/jn/inter-milan-third-player-2.webp"
@@ -1003,7 +1003,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "master",
     "title": "Juventus Home 26/27 Master Version",
     "priceInr": 699,
-    "color": "#A1A09B",
+    "color": "#A2A09B",
     "gallery": [
       "/products/jn/juventus-home-master-1.webp",
       "/products/jn/juventus-home-master-2.webp"
@@ -1051,7 +1051,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Liverpool Away 26/27 Kit",
     "priceInr": 649,
-    "color": "#E5E3EA",
+    "color": "#E5E4EA",
     "gallery": [
       "/products/jn/liverpool-away-fan-1.webp"
     ]
@@ -1085,7 +1085,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "player",
     "title": "Atletico Madrid Home Player Version 26/27",
     "priceInr": 849,
-    "color": "#9B6D8E",
+    "color": "#9B6E8F",
     "gallery": [
       "/products/jn/atletico-madrid-home-player-1.webp",
       "/products/jn/atletico-madrid-home-player-2.webp"
@@ -1097,7 +1097,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "player",
     "title": "Crystal Palace Away Player Version 26/27",
     "priceInr": 849,
-    "color": "#404248",
+    "color": "#404249",
     "gallery": [
       "/products/jn/crystal-palace-away-player-1.webp",
       "/products/jn/crystal-palace-away-player-2.webp"
@@ -1109,7 +1109,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "player",
     "title": "Al Nassr Third Player Version 26/27",
     "priceInr": 849,
-    "color": "#E0DBD3",
+    "color": "#E0DCD3",
     "gallery": [
       "/products/jn/al-nassr-third-player-1.webp",
       "/products/jn/al-nassr-third-player-2.webp"
@@ -1121,7 +1121,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "player",
     "title": "Al Nassr Away Player Version 26/27",
     "priceInr": 849,
-    "color": "#272C3B",
+    "color": "#262C3B",
     "gallery": [
       "/products/jn/al-nassr-away-player-1.webp",
       "/products/jn/al-nassr-away-player-2.webp"
@@ -1169,7 +1169,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "player",
     "title": "Newcastle United Home Player Version 26/27",
     "priceInr": 849,
-    "color": "#7A7E84",
+    "color": "#7A7E83",
     "gallery": [
       "/products/jn/newcastle-united-home-player-1.webp",
       "/products/jn/newcastle-united-home-player-2.webp"
@@ -1217,7 +1217,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "FC Bayern Munich Third 26/27 Kit",
     "priceInr": 649,
-    "color": "#482539",
+    "color": "#49273A",
     "gallery": [
       "/products/jn/bayern-munich-third-fan-1.webp"
     ]
@@ -1254,7 +1254,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Inter Milan Third 26/27 Kit",
     "priceInr": 649,
-    "color": "#696E6B",
+    "color": "#6A6F6C",
     "gallery": [
       "/products/jn/inter-milan-third-fan-1.webp"
     ]
@@ -1289,7 +1289,7 @@ export const JERSEY_NATION: JerseyNationItem[] = [
     "edition": "fan",
     "title": "Juventus Third 26/27 Kit",
     "priceInr": 649,
-    "color": "#3D3A33",
+    "color": "#3D3A34",
     "gallery": [
       "/products/jn/juventus-third-fan-1.webp"
     ]

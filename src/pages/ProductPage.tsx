@@ -158,7 +158,7 @@ export const ProductPage = () => {
                   return (
                     <button key={v.id} role="radio" aria-checked={on} onClick={() => { if (!on) navigate(`/product/${v.slug}`, { replace: true, state: { keepScroll: true } }); }}
                       className={cn('overflow-hidden rounded-opt border bg-surface-2 text-center transition hover:border-fg/50', on ? 'border-navy ring-2 ring-navy dark:border-lime dark:ring-lime' : 'border-line')}>
-                      <span className="block aspect-square bg-white"><img src={v.photo} alt="" width={240} height={240} loading="lazy" className="h-full w-full object-contain" /></span>
+                      <span className="image-well block aspect-square"><img src={v.photo} alt="" width={240} height={240} loading="lazy" className="h-full w-full object-contain" /></span>
                       <span className="block border-t border-line py-2.5 text-[13px] font-bold uppercase tracking-wide">{kitLabel(v.kit)}</span>
                     </button>
                   );
