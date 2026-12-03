@@ -1,67 +1,70 @@
-import { useEffect, useState } from 'react';
 import type { Product, Sleeve } from '../../types';
-import { drawItem, drawJersey, type PrintSpec } from './jerseyArt';
 import { cn } from '../../lib/format';
 
-const cache = new Map<string, string>();
-let fontsReady = typeof document === 'undefined' || !('fonts' in document);
+/** Name and number printed on the back of a jersey. */
+export interface PrintSpec {
+  name: string;
+  number: string;
+  fontFamily: string;
+  fontWeight: number;
+  color: string;
+  badge?: boolean;
+}
 
-const render = (p: Product, side: 'front' | 'back', sleeve: Sleeve, size: number, print?: PrintSpec): string => {
-  const key = [p.id, side, sleeve, size, print ? JSON.stringify(print) : '', fontsReady].join('|');
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  if (p.jersey) drawJersey(c, p.jersey, { side, sleeve, print, shade: true });
-  else if (p.item) drawItem(c, p.type, p.item);
-  let url = '';
-  try { url = c.toDataURL('image/webp', 0.9); } catch { url = c.toDataURL(); }
-  cache.set(key, url);
-  return url;
-};
+/** The product's photo for a side: the back is the second photo of the gallery (front when there is none). */
+export const photoFor = (product: Product, side: 'front' | 'back' = 'front'): string | undefined =>
+  side === 'back' ? product.gallery?.[1] ?? product.photo : product.photo;
 
-const useFontsReady = () => {
-  const [ready, setReady] = useState(fontsReady);
-  useEffect(() => {
-    if (ready) return;
-    document.fonts.ready.then(() => { fontsReady = true; setReady(true); });
-  }, [ready]);
-  return ready;
-};
+/** Text shadow that keeps a printed colour readable on any shirt colour. */
+const PRINT_SHADOW = '0 1px 0 rgba(0,0,0,.35), 0 0 1px rgba(0,0,0,.6)';
+
+/** Name and number laid over a back photo, sized to the photo's width (container query units). */
+export const PrintOverlay = ({ print, className }: { print: PrintSpec; className?: string }) => (
+  <div aria-hidden className={cn('pointer-events-none absolute inset-0 flex flex-col items-center [container-type:inline-size]', className)}>
+    <span
+      className="mt-[19cqw] max-w-[60cqw] truncate uppercase leading-none tracking-[0.06em]"
+      style={{ fontFamily: print.fontFamily, fontWeight: print.fontWeight, color: print.color, fontSize: '7.2cqw', textShadow: PRINT_SHADOW }}
+    >
+      {print.name}
+    </span>
+    <span
+      className="mt-[1.5cqw] leading-[0.85]"
+      style={{ fontFamily: print.fontFamily, fontWeight: print.fontWeight, color: print.color, fontSize: '27cqw', textShadow: PRINT_SHADOW }}
+    >
+      {print.number}
+    </span>
+  </div>
+);
 
 interface Props {
   product: Product;
   side?: 'front' | 'back';
+  /** Kept for callers that pass the chosen sleeve; photos show the product as listed. */
   sleeve?: Sleeve;
   size?: number;
   print?: PrintSpec;
   className?: string;
   alt?: string;
   eager?: boolean;
-  /** Always use the drawn illustration (e.g. the 3D hero poster), even when a photo exists. */
-  drawn?: boolean;
 }
 
-/** Product image: the real photo when one exists (front, unprinted), otherwise drawn from the product's colours. */
-export const ProductArt = ({ product, side = 'front', sleeve, size = 600, print, className, alt, eager, drawn }: Props) => {
-  const ready = useFontsReady();
-  const [src, setSrc] = useState('');
-  const sl = sleeve ?? product.sleeves?.[0] ?? 'half';
-  useEffect(() => {
-    if (product.photo && side === 'front' && !print && !drawn) return;
-    setSrc(render(product, side, sl, size, print));
-  }, [product, side, sl, size, print, ready, drawn]);
-  const usePhoto = Boolean(product.photo) && side === 'front' && !print && !drawn;
-  if (usePhoto) {
-    return (
-      <img src={product.photo} alt={alt ?? product.name} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className={cn('h-full w-full object-contain', className)} />
-    );
-  }
-  const label = alt ?? `${product.name}, ${side} view illustration`;
-  return src ? (
-    <img src={src} alt={label} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className={cn('h-full w-full object-contain', className)} />
-  ) : (
-    <div role="img" aria-label={label} className={cn('h-full w-full', className)} />
+/**
+ * Product image: always the real product photo (back photo for side="back"), with the name and number
+ * laid over it when `print` is given. Products without a photo are not listed on the site.
+ */
+export const ProductArt = ({ product, side = 'front', size = 600, print, className, alt, eager }: Props) => {
+  const src = photoFor(product, side);
+  const printed = Boolean(print && (print.name || print.number));
+  if (!src) return <div role="img" aria-label={alt ?? product.name} className={cn('h-full w-full', className)} />;
+  const img = (
+    <img src={src} alt={alt ?? product.name} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false}
+      className={cn('h-full w-full object-contain', !printed && className)} />
+  );
+  if (!printed) return img;
+  return (
+    <div className={cn('relative h-full w-full', className)}>
+      {img}
+      <PrintOverlay print={print!} />
+    </div>
   );
 };

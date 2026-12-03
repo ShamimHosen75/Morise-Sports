@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { BottomBar, CartDrawer, Footer, MobileMenu, SearchDialog, TopBar } from './components/layout/Chrome';
 import { Toasts } from './components/ui/Toasts';
@@ -7,7 +7,6 @@ import { HomePage } from './pages/HomePage';
 import { CollectionPage, SearchPage, TeamPage } from './pages/CollectionPage';
 import { ProductPage } from './pages/ProductPage';
 import { CustomizePage } from './pages/CustomizePage';
-import { KitBuilderPage } from './pages/KitBuilderPage';
 import { CartPage, CheckoutPage, OrderRequestPage } from './pages/CheckoutPages';
 import { OffersPage, WishlistPage } from './pages/ShopPages';
 import { AboutPage, ContactPage, DeliveryPage, FaqPage, NotFound, PrivacyPage, QualityGuidePage, ReturnsPage, SizeGuidePage, TermsPage } from './pages/ContentPages';
@@ -37,7 +36,7 @@ export const App = () => (
           <Route path="/product/:slug" element={<ProductPage />} />
           <Route path="/customize" element={<CustomizePage />} />
           <Route path="/customize/:slug" element={<CustomizePage />} />
-          <Route path="/matchday-kit" element={<KitBuilderPage />} />
+          <Route path="/matchday-kit" element={<Navigate to="/c/fan-edition" replace />} />
           <Route path="/offers" element={<OffersPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/cart" element={<CartPage />} />

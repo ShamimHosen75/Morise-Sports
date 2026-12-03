@@ -128,3 +128,26 @@ describe('Jersey Nation 26/27 range', () => {
     expect(jn.some((p) => p.team === 'real-madrid' && p.edition === 'player')).toBe(false);
   });
 });
+
+describe('real photos only', () => {
+  it('lists only products that have a real photo', async () => {
+    const { PRODUCTS, TEAMS, HERO_PRODUCT_IDS, COMBOS } = await import('../data/catalog');
+    expect(PRODUCTS.length).toBeGreaterThan(100);
+    expect(PRODUCTS.every((p) => p.photo && !p.photo.startsWith('data:'))).toBe(true);
+    expect(PRODUCTS.some((p) => p.id === 'p22' || p.sport === 'cricket' || p.sport === 'accessories')).toBe(false);
+    expect(TEAMS.every((t) => PRODUCTS.some((p) => p.team === t.slug))).toBe(true);
+    // Hero jerseys turn around, so each needs a back photo.
+    expect(HERO_PRODUCT_IDS.every((id) => (PRODUCTS.find((p) => p.id === id)?.gallery?.length ?? 0) >= 2)).toBe(true);
+    expect(COMBOS.every((c) => c.productIds.every((id) => PRODUCTS.some((p) => p.id === id)))).toBe(true);
+  });
+
+  it('hides collections and menu links that would be empty', async () => {
+    const { COLLECTIONS, NAV } = await import('../data/collections');
+    const slugs = COLLECTIONS.map((c) => c.slug);
+    expect(slugs).not.toContain('cricket');
+    expect(slugs).not.toContain('accessories');
+    expect(slugs).toContain('master-version');
+    const links = NAV.flatMap((n) => ['children' in n && n.children ? n.children.map((c) => c.to) : [], n.to]).flat();
+    expect(links.filter((to) => to.startsWith('/c/')).every((to) => slugs.includes(to.slice(3)))).toBe(true);
+  });
+});

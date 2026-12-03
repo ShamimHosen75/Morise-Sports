@@ -7,7 +7,7 @@ import { WhatsAppIcon } from '../ui/icons';
 import { Placeholder } from '../ui/Placeholder';
 import { ProductArt } from '../art/ProductArt';
 import { NAV } from '../../data/collections';
-import { PRODUCTS, TEAMS, EDITION_LABEL } from '../../data/catalog';
+import { COMBOS, PRODUCTS, TEAMS, EDITION_LABEL } from '../../data/catalog';
 import { useUi } from '../../stores/ui';
 import { useCart } from '../../stores/cart';
 import { useWishlist } from '../../stores/wishlist';
@@ -68,7 +68,6 @@ export const MobileMenu = () => {
               )}
             </li>
           ))}
-          <li><Link to="/matchday-kit" className="block rounded-btn px-3 py-3 text-lg font-bold hover:bg-fg/5">Build your Matchday Kit</Link></li>
         </ul>
       </nav>
       <div className="mt-4 space-y-3 border-t border-line p-4">
@@ -235,7 +234,7 @@ export const SearchDialog = () => {
         <label htmlFor="site-search" className="sr-only">Search products</label>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-          <input id="site-search" data-autofocus value={q} onChange={(e) => setQ(e.target.value)} className="field pl-11" placeholder="Try “Argentina”, “retro”, “cricket”" autoComplete="off" />
+          <input id="site-search" data-autofocus value={q} onChange={(e) => setQ(e.target.value)} className="field pl-11" placeholder="Try “Argentina”, “Arsenal”, “Player”" autoComplete="off" />
         </div>
         {q && (
           <ul className="mt-4 divide-y divide-line">
@@ -296,11 +295,10 @@ export const Footer = () => {
           <h2 className="mb-4 text-xl">Shop</h2>
           <ul className={col}>
             <li><Link to="/c/football" className="hover:text-white">Football</Link></li>
-            <li><Link to="/c/cricket" className="hover:text-white">Cricket</Link></li>
-            <li><Link to="/c/retro" className="hover:text-white">Retro jerseys</Link></li>
+            <li><Link to="/c/clubs" className="hover:text-white">Club jerseys</Link></li>
+            <li><Link to="/c/player-edition" className="hover:text-white">Player Version</Link></li>
             <li><Link to="/customize" className="hover:text-white">Customize a jersey</Link></li>
-            <li><Link to="/matchday-kit" className="hover:text-white">Matchday Kit</Link></li>
-            <li><Link to="/offers" className="hover:text-white">Offers &amp; combos</Link></li>
+            {COMBOS.length > 0 && <li><Link to="/offers" className="hover:text-white">Offers &amp; combos</Link></li>}
           </ul>
         </div>
         <div>
@@ -320,7 +318,7 @@ export const Footer = () => {
             <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
             <li><Link to="/privacy" className="hover:text-white">Privacy</Link></li>
             <li><Link to="/terms" className="hover:text-white">Terms</Link></li>
-            <li><button onClick={toggleSimple} className="text-left hover:text-white" aria-pressed={simple}>{simple ? 'Turn 3D back on' : 'Simpler view (no 3D)'}</button></li>
+            <li><button onClick={toggleSimple} className="text-left hover:text-white" aria-pressed={simple}>{simple ? 'Turn animations back on' : 'Less motion'}</button></li>
           </ul>
         </div>
       </div>

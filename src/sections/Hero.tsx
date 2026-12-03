@@ -1,55 +1,98 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_PRODUCT_IDS, EDITION_LABEL, productById, teamBySlug } from '../data/catalog';
 import type { Product } from '../types';
 import { ProductArt } from '../components/art/ProductArt';
-import { ThreeBoundary } from '../components/three/JerseyStage';
-import { canAutoload3D, prefersReducedMotion } from '../lib/capabilities';
+import { JerseyFaces, hasBackPhoto } from '../components/art/JerseyTurn';
+import { prefersReducedMotion } from '../lib/capabilities';
 import { useInView, useMediaQuery } from '../lib/hooks';
 import { taka, cn } from '../lib/format';
 
-const StadiumScene = lazy(() => import('../components/three/StadiumScene'));
+gsap.registerPlugin(ScrollTrigger);
 
-const heroProducts = HERO_PRODUCT_IDS.map(productById).filter((p): p is Product => !!p && !!p.jersey);
+const heroProducts = HERO_PRODUCT_IDS.map(productById).filter((p): p is Product => !!p && hasBackPhoto(p));
 
+/**
+ * Stadium hero with the real jersey photos: each jersey slides in, turns around to show its back, turns
+ * back and hands over to the next one. It tilts with the pointer and drifts as the page scrolls.
+ */
 export const Hero = () => {
   const [index, setIndex] = useState(0);
-  const [load3D, setLoad3D] = useState(false);
-  const [ready, setReady] = useState(false);
   const [sectionRef, inView] = useInView<HTMLElement>('0px');
-  const scrollRef = useRef<HTMLElement>(null);
-  const mobile = !useMediaQuery('(min-width: 1024px)');
+  const desktop = useMediaQuery('(min-width: 1024px)');
   const still = prefersReducedMotion();
   const p = heroProducts[index];
   const team = teamBySlug(p.team);
 
-  // Load 3D after first paint, when the browser is idle (poster stays the LCP element).
-  useEffect(() => {
-    if (!canAutoload3D()) return;
-    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const id = ric ? ric(() => setLoad3D(true), { timeout: 1500 }) : window.setTimeout(() => setLoad3D(true), 600);
-    return () => { if (!ric) window.clearTimeout(id); };
-  }, []);
+  const parallax = useRef<HTMLDivElement>(null);
+  const tilt = useRef<HTMLDivElement>(null);
+  const enter = useRef<HTMLDivElement>(null);
+  const faces = useRef<HTMLDivElement>(null);
+  const ghost = useRef<HTMLDivElement>(null);
+  const turn = useRef<gsap.core.Timeline | null>(null);
 
   const go = (d: number) => setIndex((i) => (i + d + heroProducts.length) % heroProducts.length);
 
-  const setRefs = (el: HTMLElement | null) => {
-    (sectionRef as React.MutableRefObject<HTMLElement | null>).current = el;
-    (scrollRef as React.MutableRefObject<HTMLElement | null>).current = el;
-  };
+  // Scroll: the jersey drifts up and shrinks a little, the ghost wordmark slides the other way.
+  useLayoutEffect(() => {
+    if (still) return;
+    const ctx = gsap.context(() => {
+      const trigger = { trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.6 };
+      gsap.to(parallax.current, { yPercent: -14, scale: 0.9, ease: 'none', scrollTrigger: trigger });
+      gsap.to(ghost.current, { xPercent: -18, ease: 'none', scrollTrigger: trigger });
+    });
+    return () => ctx.revert();
+  }, [still, sectionRef]);
+
+  // Each jersey: slide in, hold, turn to the back, hold, turn to the front, then the next jersey.
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.set(faces.current, { rotateY: 0 });
+      if (still) return;
+      gsap.fromTo(enter.current, { xPercent: 18, autoAlpha: 0, rotateY: -40, scale: 0.88 },
+        { xPercent: 0, autoAlpha: 1, rotateY: 0, scale: 1, duration: 1, ease: 'power3.out' });
+      turn.current = gsap.timeline({ delay: 2.4, onComplete: () => go(1) })
+        .to(faces.current, { rotateY: 180, duration: 1.2, ease: 'power2.inOut' })
+        .to(faces.current, { rotateY: 360, duration: 1.2, ease: 'power2.inOut' }, '+=2.2')
+        .to({}, { duration: 1.4 });
+    });
+    return () => { turn.current = null; ctx.revert(); };
+  }, [index, still]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Pause the turntable while the hero is off screen.
+  useEffect(() => { if (inView) turn.current?.resume(); else turn.current?.pause(); }, [inView, index]);
+
+  // Pointer tilt (desktop).
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !desktop || still) return;
+    const rx = gsap.quickTo(tilt.current, 'rotateX', { duration: 0.6, ease: 'power3.out' });
+    const ry = gsap.quickTo(tilt.current, 'rotateY', { duration: 0.6, ease: 'power3.out' });
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 16);
+      rx(-((e.clientY - r.top) / r.height - 0.5) * 10);
+    };
+    const leave = () => { rx(0); ry(0); };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
+  }, [desktop, still, sectionRef]);
 
   return (
     <section
-      ref={setRefs}
+      ref={sectionRef}
       aria-label="Featured jerseys"
       className="stadium-bg relative isolate overflow-hidden text-white"
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}
     >
       {/* Ghost wordmark */}
-      <div aria-hidden className="pointer-events-none absolute right-0 top-[38%] -z-10 hidden -translate-y-1/2 select-none font-display text-[19vw] font-extrabold uppercase leading-none text-white/[0.035] lg:block">Morise</div>
+      <div ref={ghost} aria-hidden className="pointer-events-none absolute right-0 top-[38%] -z-10 hidden -translate-y-1/2 select-none font-display text-[19vw] font-extrabold uppercase leading-none text-white/[0.035] lg:block">Morise</div>
 
-      <div className="container-page relative grid lg:static min-h-[calc(100svh-104px)] grid-rows-[auto_1fr_auto] gap-4 pb-6 pt-8 lg:min-h-[680px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:pt-12 xl:min-h-[760px]">
+      <div className="container-page relative grid lg:static min-h-[calc(100svh-104px)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-4 pb-6 pt-8 lg:min-h-[680px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:pt-12 xl:min-h-[760px]">
         {/* Copy */}
         <div className="relative z-10 self-center lg:row-span-1">
           <p className="eyebrow text-cyan">The Morise Sports experience</p>
@@ -65,24 +108,21 @@ export const Hero = () => {
           </div>
         </div>
 
-        {/* Stage */}
-        <div className="relative -mx-4 h-[min(52vh,440px)] [mask-image:radial-gradient(ellipse_75%_70%_at_50%_50%,#000_60%,transparent)] md:mx-0 lg:absolute lg:inset-0 lg:mx-0 lg:h-auto lg:[mask-image:none]">
-          {/* Poster (LCP + fallback) */}
-          <div className={cn('absolute inset-0 grid place-items-center transition-opacity duration-700 lg:left-[46%] lg:pb-24', ready ? 'opacity-0' : 'opacity-100')} aria-hidden={ready}>
-            <div aria-hidden className="absolute bottom-[8%] left-1/2 h-8 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/40 blur-xl" />
-            <div className={cn('h-[86%] w-[86%] max-w-[520px]', !still && 'animate-float')}>
-              <ProductArt key={p.id} product={p} size={720} eager drawn alt={`${p.name}`} />
+        {/* Stage: real photos, turned with GSAP */}
+        <div className="relative -mx-4 h-[min(52vh,440px)] md:mx-0 lg:absolute lg:inset-0 lg:mx-0 lg:h-auto">
+          <div ref={parallax} className="absolute inset-0 grid place-items-center lg:left-[46%] lg:pb-24">
+            <div aria-hidden className="absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(198,255,50,.22),rgba(0,207,234,.12)_45%,transparent_70%)] blur-2xl" />
+            <div aria-hidden className="absolute bottom-[6%] left-1/2 h-8 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/45 blur-xl" />
+            <div className={cn('h-[86%] w-[86%] max-w-[540px]', !still && 'animate-float')}>
+              <div className="h-full w-full [perspective:1600px]">
+                <div ref={tilt} className="h-full w-full [transform-style:preserve-3d]">
+                  <div ref={enter} key={p.id} className="h-full w-full [transform-style:preserve-3d]">
+                    <JerseyFaces ref={faces} product={p} eager />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          {load3D && (
-            <ThreeBoundary fallback={null}>
-              <Suspense fallback={null}>
-                <div className={cn('absolute inset-0 transition-opacity duration-700', ready ? 'opacity-100' : 'opacity-0')}>
-                  <StadiumScene design={p.jersey!} sleeve="half" index={index} active={inView} still={still} mobile={mobile} offsetX={mobile ? 0 : 1.35} scrollTrigger={scrollRef} onReady={() => setReady(true)} />
-                </div>
-              </Suspense>
-            </ThreeBoundary>
-          )}
         </div>
 
         {/* Bottom bar: product switcher */}

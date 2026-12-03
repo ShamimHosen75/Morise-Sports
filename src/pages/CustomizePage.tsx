@@ -3,9 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Info, Minus, Plus } from 'lucide-react';
 import { EDITION_LABEL, PRODUCTS, productBySlug, teamBySlug } from '../data/catalog';
 import { CUSTOMIZATION, customizationFee, validateName, validateNumber, type FontId } from '../config/customization';
-import { JerseyStage } from '../components/three/JerseyStage';
-import type { ViewPreset } from '../components/three/ViewerScene';
 import { ProductArt } from '../components/art/ProductArt';
+import { JerseyTurn, hasBackPhoto } from '../components/art/JerseyTurn';
 import { Placeholder } from '../components/ui/Placeholder';
 import { useAddToCart, useDocumentTitle } from '../lib/hooks';
 import { unitPriceFor } from '../lib/cart';
@@ -13,7 +12,9 @@ import { MAX_QTY } from '../stores/cart';
 import { taka, cn } from '../lib/format';
 import type { Sleeve } from '../types';
 
-const customizable = PRODUCTS.filter((p) => p.customizable && p.jersey);
+/** Jerseys offered in the picker: those with a real back photo to print the preview on. */
+const customizable = PRODUCTS.filter((p) => p.customizable && hasBackPhoto(p));
+const DEFAULT_SLUG = 'arsenal-home-player-version-26-27';
 
 export const CustomizePage = () => {
   useDocumentTitle('Customize your jersey');
@@ -21,7 +22,7 @@ export const CustomizePage = () => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const addToCart = useAddToCart();
-  const product = (slug && productBySlug(slug)?.customizable ? productBySlug(slug) : undefined) ?? customizable.find((p) => p.id === 'p22')!;
+  const product = (slug && productBySlug(slug)?.customizable ? productBySlug(slug) : undefined) ?? (customizable.find((p) => p.slug === DEFAULT_SLUG) ?? customizable[0]);
 
   const [size, setSize] = useState('');
   const [sleeve, setSleeve] = useState<Sleeve>(product.sleeves?.[0] ?? 'half');
@@ -31,8 +32,7 @@ export const CustomizePage = () => {
   const [color, setColor] = useState<string>(product.jersey && isLight(product.jersey.base) ? 'navy' : 'white');
   const [badge, setBadge] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
-  const [view, setView] = useState<ViewPreset>('back');
-  const [viewKey, setViewKey] = useState(0);
+  const [view, setView] = useState<'front' | 'back'>('back');
   const [tried, setTried] = useState(false);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export const CustomizePage = () => {
   const unit = unitPriceFor(product, sleeve);
   const fee = customizationFee({ name: name.trim(), number, badge });
   const total = (unit + fee) * qty;
-  const turnToBack = () => { if (view !== 'back') { setView('back'); setViewKey((k) => k + 1); } };
+  const turnToBack = () => setView('back');
 
   const add = () => {
     setTried(true);
@@ -76,7 +76,18 @@ export const CustomizePage = () => {
         {/* Stage */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="stadium-bg overflow-hidden rounded-panel text-white">
-            <JerseyStage product={product} sleeve={sleeve} print={print} showPrintZone={!shownName && !shownNumber} view={view} viewKey={viewKey} onViewChange={setView} className="h-[min(68vh,560px)]" />
+            <div className="relative h-[min(68vh,560px)] p-6 md:p-10">
+              <div aria-hidden className="absolute left-1/2 top-1/2 h-[60%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(198,255,50,.18),rgba(0,207,234,.1)_45%,transparent_70%)] blur-2xl" />
+              <div className="relative mx-auto aspect-square h-full max-w-full" role="img" aria-label={`Preview of the ${view} of the ${product.name}${print.name || print.number ? ` with ${print.name} ${print.number}` : ''}`}>
+                <JerseyTurn key={product.id} product={product} side={view} print={print} showPrintZone={!shownName && !shownNumber} draggable onSideChange={setView} />
+              </div>
+              <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2">
+                {(['front', 'back'] as const).map((s) => (
+                  <button key={s} onClick={() => setView(s)} aria-pressed={view === s}
+                    className={cn('min-h-[40px] rounded-full px-5 text-sm font-bold capitalize transition', view === s ? 'bg-lime text-navy' : 'bg-white/10 text-white hover:bg-white/20')}>{s}</button>
+                ))}
+              </div>
+            </div>
           </div>
           <p className="mt-2 flex items-start gap-1.5 text-[13px] text-muted"><Info className="mt-0.5 h-4 w-4 shrink-0" />{CUSTOMIZATION.disclaimer}</p>
         </div>
@@ -162,7 +173,7 @@ export const CustomizePage = () => {
             <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
               <button role="radio" aria-checked={badge === null} onClick={() => setBadge(null)} className="opt">No badge</button>
               {CUSTOMIZATION.badges.map((b) => (
-                <button key={b.id} role="radio" aria-checked={badge === b.id} onClick={() => { setBadge(b.id); if (view !== 'side') { setView('side'); setViewKey((k) => k + 1); } }} className="opt justify-between">
+                <button key={b.id} role="radio" aria-checked={badge === b.id} onClick={() => setBadge(b.id)} className="opt justify-between">
                   <span>{b.label}</span><span className="text-muted">+{taka(b.fee)}</span>
                 </button>
               ))}

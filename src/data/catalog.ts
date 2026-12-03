@@ -12,7 +12,7 @@ import type { Combo, JerseyDesign, KitType, Product, SizeOption, Team } from '..
 import { PHOTOS } from './photos.generated';
 import { JERSEY_NATION, type JerseyNationItem } from './jerseyNation.generated';
 
-export const TEAMS: Team[] = [
+const ALL_TEAMS: Team[] = [
   { slug: 'real-madrid', name: 'Real Madrid', short: 'RMA', kind: 'club', sport: 'football', league: 'La Liga', colors: ['#FFFFFF', '#C9A13B'] },
   { slug: 'barcelona', name: 'FC Barcelona', short: 'FCB', kind: 'club', sport: 'football', league: 'La Liga', colors: ['#A50044', '#004D98'] },
   { slug: 'manchester-united', name: 'Manchester United', short: 'MUN', kind: 'club', sport: 'football', league: 'Premier League', colors: ['#DA291C', '#111111'] },
@@ -46,7 +46,7 @@ export const TEAMS: Team[] = [
   { slug: 'bangladesh-cricket', name: 'Bangladesh', short: 'BAN', kind: 'nation', sport: 'cricket', colors: ['#006A4E', '#F42A41'] },
 ];
 
-export const teamBySlug = (slug?: string): Team | undefined => TEAMS.find((t) => t.slug === slug);
+export const teamBySlug = (slug?: string): Team | undefined => ALL_TEAMS.find((t) => t.slug === slug);
 
 const ADULT: SizeOption[] = ['S', 'M', 'L', 'XL', 'XXL'].map((label) => ({ label, inStock: true }));
 const withOut = (sizes: SizeOption[], out: string[]): SizeOption[] =>
@@ -71,7 +71,7 @@ const jersey = (
   return {
     type: 'jersey',
     customizable: true,
-    has3D: true,
+    has3D: false,
     sizes: ADULT,
     sleeves: ['half', 'full'],
     fullSleeveFee: 100,
@@ -124,7 +124,7 @@ const darken = (hex: string, f = 0.85) =>
   '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 
 const jerseyNation = (it: JerseyNationItem, id: string): Product => {
-  const team = TEAMS.find((t) => t.slug === it.team)!;
+  const team = ALL_TEAMS.find((t) => t.slug === it.team)!;
   const ed = JN_EDITION[it.edition];
   const full = it.fullSleeveInr ? Math.round(((it.fullSleeveInr - it.priceInr) * INR_TO_BDT) / 50) * 50 : 0;
   return jersey({
@@ -151,7 +151,7 @@ const JN_PRODUCTS: Product[] = [...JERSEY_NATION]
   .sort((a, b) => a.team.localeCompare(b.team) || ED_ORDER.indexOf(a.edition) - ED_ORDER.indexOf(b.edition) || KIT_ORDER_JN.indexOf(a.kit) - KIT_ORDER_JN.indexOf(b.kit))
   .map((it, i) => jerseyNation(it, `jn${String(i + 1).padStart(3, '0')}`));
 
-export const PRODUCTS: Product[] = [
+const ALL_PRODUCTS: Product[] = [
   // Football clubs (Jersey Freak BD range: names and prices from jerseyfreakbd.com, 2026-12-03)
   jersey({ id: 'p01', slug: 'real-madrid-away-26-27-player-full', name: 'Real Madrid 26/27 Away Jersey Full Sleeve - Player Edition', sport: 'football', team: 'real-madrid', edition: 'player', kit: 'away', season: '26/27', price: 1290, isNew: true, sleeves: ['full'],
     jersey: { base: '#1E2A52', secondary: '#2B3A6B', trim: '#C9A13B', pattern: 'plain', collar: 'v' } }),
@@ -261,23 +261,28 @@ export const PRODUCTS: Product[] = [
 ];
 
 // Attach downloaded photos (only those actually present in public/products/).
-for (const p of PRODUCTS) {
+for (const p of ALL_PRODUCTS) {
   const photo = PHOTOS[p.id];
   if (photo) p.photo = photo;
 }
 
+/**
+ * Products on sale. Only products with a real photo are listed: the site never shows a drawn jersey.
+ * The others above (retro, cricket, Morise originals, gear) come back as soon as a photo is added.
+ */
+export const PRODUCTS: Product[] = ALL_PRODUCTS.filter((p) => p.photo);
+
+/** Teams that have at least one listed product. */
+export const TEAMS: Team[] = ALL_TEAMS.filter((t) => PRODUCTS.some((p) => p.team === t.slug));
+
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
 export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
 
-/** Products featured in the stadium hero. */
-export const HERO_PRODUCT_IDS = ['p01', 'p02', 'p19', 'p22'];
+/** Products featured in the hero (each has front and back photos). */
+export const HERO_PRODUCT_IDS = ['p33', 'p30', 'p31', 'p35'];
 
-/** Combos. Prices are sample values. Each combo needs an end date. */
-export const COMBOS: Combo[] = [
-  { slug: 'matchday-starter', title: 'Matchday Starter', description: 'Any fan jersey look: Morise Strike jersey, match shorts and grip socks.', productIds: ['p22', 'a01', 'a02'], price: 1290, endsAt: '2027-01-31' },
-  { slug: 'training-pack', title: 'Training Pack', description: 'Pulse training jersey, shorts, shin guards and bottle.', productIds: ['p23', 'a01', 'a04', 'a06'], price: 1590, endsAt: '2027-02-28' },
-  { slug: 'eid-cricket-pack', title: 'Cricket Fan Pack', description: 'Bangladesh ODI jersey and Morise cap.', productIds: ['p19', 'a07'], price: 1190, endsAt: '2026-11-30' },
-];
+/** Combos. Prices are sample values. Each combo needs an end date and only listed products. */
+export const COMBOS: Combo[] = [];
 
 export const EDITION_LABEL: Record<string, string> = {
   player: 'Player Edition',

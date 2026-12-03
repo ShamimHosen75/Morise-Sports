@@ -137,6 +137,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .animate-rise { animation: rise .25s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes photo-in { from { opacity: 0; transform: scale(.94) translateY(8px); } to { opacity: 1; transform: none; } }
 .animate-fade { animation: fade-in .2s ease-out both; }
 @keyframes slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
 .animate-drawer-right { animation: slide-in-right .25s cubic-bezier(.2,.8,.2,1) both; }
