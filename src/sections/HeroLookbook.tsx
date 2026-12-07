@@ -15,6 +15,7 @@ import { LOOKS, type Look } from '../data/lookbook';
 import { prefersReducedMotion } from '../lib/capabilities';
 import { useMediaQuery } from '../lib/hooks';
 import { cn, taka } from '../lib/format';
+import { useSelectedJersey } from '../stores/selectedJersey';
 
 type Mode = 'detail' | 'grid';
 const N = LOOKS.length;
@@ -70,6 +71,7 @@ const Filmstrip = ({ look }: { look: Look }) => (
 
 export const HeroLookbook = ({ inView }: { inView: boolean }) => {
   const [index, setIndex] = useState(0);
+  const selectJersey = useSelectedJersey((s) => s.select);
   const [mode, setMode] = useState<Mode>('detail');
   const [hover, setHover] = useState<number | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -186,7 +188,7 @@ export const HeroLookbook = ({ inView }: { inView: boolean }) => {
   }, [reduced]);
 
   const go = useCallback((i: number) => setIndex(((i % N) + N) % N), []);
-  const openLook = (i: number) => { setHover(null); setMode('detail'); go(i); rootRef.current?.focus({ preventScroll: true }); };
+  const openLook = (i: number) => { setHover(null); setMode('detail'); go(i); selectJersey(LOOKS[((i % N) + N) % N].product); rootRef.current?.focus({ preventScroll: true }); };
   const openGrid = () => { setHover(null); setMode('grid'); };
 
   // Drag the centre jersey (or the scrubber) to turn it by hand.

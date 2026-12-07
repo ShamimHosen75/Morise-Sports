@@ -6,6 +6,7 @@ import { Price } from '../ui/Price';
 import { Placeholder } from '../ui/Placeholder';
 import { EDITION_LABEL, teamBySlug } from '../../data/catalog';
 import { useWishlist } from '../../stores/wishlist';
+import { useSelectedJersey } from '../../stores/selectedJersey';
 import { useUi } from '../../stores/ui';
 import { useAddToCart } from '../../lib/hooks';
 import { cn } from '../../lib/format';
@@ -34,6 +35,7 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
   const [hover, setHover] = useState(false);
   const [picking, setPicking] = useState(false);
   const addToCart = useAddToCart();
+  const select = useSelectedJersey((s) => s.select);
   const team = teamBySlug(product.team);
   const allOut = product.sizes.every((s) => !s.inStock);
   const hoverPhoto = product.gallery?.[1];
@@ -51,7 +53,7 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => { setHover(false); setPicking(false); }}
     >
-      <Link to={`/product/${product.slug}`} className="image-well relative block aspect-square overflow-hidden rounded-card" aria-label={product.name}>
+      <Link to={`/product/${product.slug}`} onClick={() => select(product)} className="image-well relative block aspect-square overflow-hidden rounded-card" aria-label={product.name}>
         {product.photo ? (
           // Real photo: gentle zoom on hover, cross-fading to the second photo (usually the back) when there is one.
           <div className={cn('absolute inset-[8%] transition-transform duration-300 ease-ui', hover && 'scale-105')}>
@@ -72,7 +74,7 @@ export const ProductCard = ({ product, index = 0 }: { product: Product; index?: 
       <div className="mt-3 flex flex-1 flex-col">
         {meta && <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{meta}</p>}
         <h3 className="mt-0.5 font-body text-[15px] font-bold normal-case leading-snug tracking-normal">
-          <Link to={`/product/${product.slug}`} className="hover:underline">{product.name}</Link>
+          <Link to={`/product/${product.slug}`} onClick={() => select(product)} className="hover:underline">{product.name}</Link>
         </h3>
         <div className="mt-1.5 flex items-center justify-between gap-2">
           <span><Price price={product.price} regular={product.regularPrice} />{product.priceToConfirm && <Placeholder label="TBC" />}</span>
