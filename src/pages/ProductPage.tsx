@@ -16,6 +16,9 @@ import { buildProductMessage, whatsappUrl } from '../lib/whatsapp';
 import { taka, cn } from '../lib/format';
 import type { Sleeve } from '../types';
 import { NotFound } from './ContentPages';
+import { CustomizerTeaser } from '../sections/HomeSections';
+import { prefersReducedMotion } from '../lib/capabilities';
+import { canCustomize, useSelectedJersey } from '../stores/selectedJersey';
 
 export const ProductPage = () => {
   const { slug = '' } = useParams();
@@ -29,6 +32,7 @@ export const ProductPage = () => {
   const [qty, setQty] = useState(1);
   const [sizeError, setSizeError] = useState(false);
   const [guide, setGuide] = useState(false);
+  const selectJersey = useSelectedJersey((s) => s.select);
   useDocumentTitle(product?.name ?? 'Product');
 
   useEffect(() => {
@@ -41,7 +45,9 @@ export const ProductPage = () => {
     setSleeve(product?.sleeves?.[0]);
     setQty(1);
     setSizeError(false);
-  }, [product]);
+    // Opening a jersey makes it the one the customizer shows, here and on the homepage.
+    selectJersey(product);
+  }, [product, selectJersey]);
 
   if (!product) return <NotFound />;
   const team = teamBySlug(product.team);
@@ -190,7 +196,7 @@ export const ProductPage = () => {
           )}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {product.customizable && (
-              <Link to={`/customize/${product.slug}`} className="btn-outline"><Shirt className="h-4 w-4" /> Add name &amp; number</Link>
+              <Link to={`/customize/${product.slug}`} onClick={(e) => { const el = document.getElementById('customizer'); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); el.querySelector('input')?.focus({ preventScroll: true }); } }} className="btn-outline"><Shirt className="h-4 w-4" /> Add name &amp; number</Link>
             )}
             {wa ? (
               <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa"><WhatsAppIcon /> Ask on WhatsApp{WHATSAPP_IS_DEMO && <span className="sr-only"> (demo number)</span>}</a>
@@ -215,6 +221,8 @@ export const ProductPage = () => {
           </details>
         </div>
       </div>
+
+      {canCustomize(product) && <CustomizerTeaser key={product.id} product={product} />}
 
       {related.length > 0 && (
         <section className="container-page border-t border-line py-12">

@@ -1,9 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Banknote, MessageCircle, RefreshCw, Shirt } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { COMBOS, PRODUCTS, TEAMS, productById, productBySlug } from '../data/catalog';
+import { COMBOS, EDITION_LABEL, PRODUCTS, TEAMS, productById, productBySlug, teamBySlug } from '../data/catalog';
+import { CUSTOMIZABLE, useCustomizerJersey, useSelectedJersey } from '../stores/selectedJersey';
+import type { Product } from '../types';
 import { ProductArt, PrintOverlay, photoFor, type PrintSpec } from '../components/art/ProductArt';
 import { JerseyFaces, JerseyTurn, hasBackPhoto } from '../components/art/JerseyTurn';
 import { ProductGrid } from '../components/commerce/ProductCard';
@@ -12,7 +14,7 @@ import { RETURNS } from '../config/business';
 import { Placeholder } from '../components/ui/Placeholder';
 import { prefersReducedMotion } from '../lib/capabilities';
 import { useMediaQuery } from '../lib/hooks';
-import { taka, cn } from '../lib/format';
+import { taka, cn, isLightColor } from '../lib/format';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -222,38 +224,65 @@ export const Showcase = () => {
 };
 
 /* ---------- Customizer teaser with live preview on the real back photo ---------- */
-const teaserProduct = () => productBySlug('arsenal-home-player-version-26-27') ?? PRODUCTS.find((p) => p.customizable && hasBackPhoto(p)) ?? PRODUCTS[0];
+interface TeaserProps {
+  /** Show this jersey. Without it the teaser shows the jersey the shopper last picked anywhere on the site. */
+  product?: Product;
+  /** Let the shopper switch jerseys right here (homepage). */
+  picker?: boolean;
+  id?: string;
+}
 
-export const CustomizerTeaser = () => {
-  const product = teaserProduct();
+export const CustomizerTeaser = ({ product: fixed, picker = !fixed, id = 'customizer' }: TeaserProps) => {
+  const remembered = useCustomizerJersey();
+  const select = useSelectedJersey((s) => s.select);
+  const product = fixed ?? remembered;
   const [name, setName] = useState('RAFI');
   const [num, setNum] = useState('7');
   const [side, setSide] = useState<'front' | 'back'>('back');
+  // A newly picked jersey turns to its back so the print shows straight away.
+  useEffect(() => setSide('back'), [product.id]);
   const nameOk = validateName(name).ok;
   const numOk = validateNumber(num).ok;
-  const print = useMemo(() => ({ name: nameOk ? name : '', number: numOk ? num : '', fontFamily: '"Barlow Condensed", Impact, sans-serif', fontWeight: 800, color: '#FFFFFF' }), [name, num, nameOk, numOk]);
+  const print = useMemo(() => ({ name: nameOk ? name : '', number: numOk ? num : '', fontFamily: '"Barlow Condensed", Impact, sans-serif', fontWeight: 800, color: product.jersey && isLightColor(product.jersey.base) ? '#071526' : '#FFFFFF' }), [name, num, nameOk, numOk, product]);
+  const meta = [teamBySlug(product.team)?.name, product.edition && EDITION_LABEL[product.edition]].filter(Boolean).join(' · ');
   return (
-    <section className="bg-navy py-12 text-white md:py-20">
+    <section id={id} className="scroll-mt-20 bg-navy py-12 text-white md:py-20">
       <div className="container-page grid items-center gap-8 lg:grid-cols-2">
-        <div className="order-2 lg:order-1">
+        <div className="order-2 min-w-0 lg:order-1">
           <p className="eyebrow text-cyan">Jersey customizer</p>
           <h2 className="mt-2 text-[44px] leading-[0.92] md:text-[72px]">Your name.<br />Your number.<br /><span className="text-lime">Your game.</span></h2>
           <p className="mt-4 max-w-md text-white/75">Type it here and watch it print on the real jersey. Open the full customizer for fonts, colours and badges.</p>
+          <div className="mt-5 max-w-md">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-white/55">{fixed ? 'This jersey' : 'Your jersey'}</p>
+            <p className="font-bold" aria-live="polite">{product.name}</p>
+            {meta && <p className="text-sm text-white/60">{meta}</p>}
+            {picker && (
+              <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" role="group" aria-label="Choose a jersey">
+                {[product, ...CUSTOMIZABLE.filter((p) => p.id !== product.id).slice(0, 11)].map((p) => (
+                  <button key={p.id} onClick={() => select(p)} aria-pressed={p.id === product.id} aria-label={p.name} title={p.name}
+                    className={cn('h-14 w-14 shrink-0 rounded-opt border-2 bg-white/95 p-1 transition', p.id === product.id ? 'border-lime' : 'border-transparent opacity-70 hover:opacity-100')}>
+                    <ProductArt product={p} size={120} alt="" />
+                  </button>
+                ))}
+                <Link to={`/customize/${product.slug}`} className="grid h-14 shrink-0 place-items-center rounded-opt border-2 border-white/15 px-3 text-[12px] font-bold text-white/80 hover:border-lime hover:text-white">All {CUSTOMIZABLE.length}</Link>
+              </div>
+            )}
+          </div>
           <div className="mt-6 grid max-w-md grid-cols-[1fr_96px] gap-3">
             <div>
-              <label htmlFor="teaser-name" className="field-label text-white">Name</label>
-              <input id="teaser-name" value={name} maxLength={CUSTOMIZATION.name.maxLength + 2} onFocus={() => setSide('back')} onChange={(e) => { setName(e.target.value.toUpperCase()); setSide('back'); }} aria-invalid={!nameOk} className="field border-white/20 bg-navy-raised text-white" />
+              <label htmlFor={`${id}-name`} className="field-label text-white">Name</label>
+              <input id={`${id}-name`} value={name} maxLength={CUSTOMIZATION.name.maxLength + 2} onFocus={() => setSide('back')} onChange={(e) => { setName(e.target.value.toUpperCase()); setSide('back'); }} aria-invalid={!nameOk} className="field border-white/20 bg-navy-raised text-white" />
             </div>
             <div>
-              <label htmlFor="teaser-num" className="field-label text-white">Number</label>
-              <input id="teaser-num" value={num} inputMode="numeric" maxLength={2} onFocus={() => setSide('back')} onChange={(e) => { setNum(e.target.value); setSide('back'); }} aria-invalid={!numOk} className="field border-white/20 bg-navy-raised text-white" />
+              <label htmlFor={`${id}-num`} className="field-label text-white">Number</label>
+              <input id={`${id}-num`} value={num} inputMode="numeric" maxLength={2} onFocus={() => setSide('back')} onChange={(e) => { setNum(e.target.value); setSide('back'); }} aria-invalid={!numOk} className="field border-white/20 bg-navy-raised text-white" />
             </div>
           </div>
           {(!nameOk || !numOk) && <p className="mt-2 text-sm font-semibold text-red-300">{validateName(name).message ?? validateNumber(num).message}</p>}
           <Link to={`/customize/${product.slug}?name=${encodeURIComponent(nameOk ? name : '')}&number=${numOk ? num : ''}`} className="btn-primary mt-6">Open the customizer <ArrowRight className="h-4 w-4" /></Link>
         </div>
         <div className="order-1 mx-auto w-full max-w-[480px] lg:order-2">
-          <div className="aspect-square w-full" role="img" aria-label={`Preview: ${name || 'no name'} ${num} on the back of the ${product.name}`}>
+          <div key={product.id} className="aspect-square w-full animate-rise" role="img" aria-label={`Preview: ${name || 'no name'} ${num} on the back of the ${product.name}`}>
             <JerseyTurn product={product} side={side} print={print} draggable onSideChange={setSide} />
           </div>
           <div className="mt-3 flex justify-center gap-2">

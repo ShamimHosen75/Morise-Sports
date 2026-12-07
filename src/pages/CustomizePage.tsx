@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Info, Minus, Plus } from 'lucide-react';
-import { EDITION_LABEL, PRODUCTS, productBySlug, teamBySlug } from '../data/catalog';
+import { EDITION_LABEL, productBySlug, teamBySlug } from '../data/catalog';
 import { CUSTOMIZATION, customizationFee, validateName, validateNumber, type FontId } from '../config/customization';
 import { ProductArt } from '../components/art/ProductArt';
-import { JerseyTurn, hasBackPhoto } from '../components/art/JerseyTurn';
+import { JerseyTurn } from '../components/art/JerseyTurn';
 import { Placeholder } from '../components/ui/Placeholder';
 import { useAddToCart, useDocumentTitle } from '../lib/hooks';
+import { CUSTOMIZABLE, useCustomizerJersey, useSelectedJersey } from '../stores/selectedJersey';
 import { unitPriceFor } from '../lib/cart';
 import { MAX_QTY } from '../stores/cart';
-import { taka, cn } from '../lib/format';
+import { taka, cn, isLightColor } from '../lib/format';
 import type { Sleeve } from '../types';
 
-/** Jerseys offered in the picker: those with a real back photo to print the preview on. */
-const customizable = PRODUCTS.filter((p) => p.customizable && hasBackPhoto(p));
-const DEFAULT_SLUG = 'arsenal-home-player-version-26-27';
 
 export const CustomizePage = () => {
   useDocumentTitle('Customize your jersey');
@@ -22,23 +20,27 @@ export const CustomizePage = () => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const addToCart = useAddToCart();
-  const product = (slug && productBySlug(slug)?.customizable ? productBySlug(slug) : undefined) ?? (customizable.find((p) => p.slug === DEFAULT_SLUG) ?? customizable[0]);
+  const remembered = useCustomizerJersey();
+  const selectJersey = useSelectedJersey((s) => s.select);
+  // A jersey in the link wins; /customize on its own opens the jersey the shopper last picked.
+  const product = (slug && productBySlug(slug)?.customizable ? productBySlug(slug) : undefined) ?? remembered;
 
   const [size, setSize] = useState('');
   const [sleeve, setSleeve] = useState<Sleeve>(product.sleeves?.[0] ?? 'half');
   const [name, setName] = useState((params.get('name') ?? '').toUpperCase());
   const [number, setNumber] = useState(params.get('number') ?? '');
   const [font, setFont] = useState<FontId>('block');
-  const [color, setColor] = useState<string>(product.jersey && isLight(product.jersey.base) ? 'navy' : 'white');
+  const [color, setColor] = useState<string>(product.jersey && isLightColor(product.jersey.base) ? 'navy' : 'white');
   const [badge, setBadge] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [view, setView] = useState<'front' | 'back'>('back');
   const [tried, setTried] = useState(false);
 
   useEffect(() => {
+    selectJersey(product);
     setSleeve(product.sleeves?.[0] ?? 'half');
     setSize('');
-    setColor(product.jersey && isLight(product.jersey.base) ? 'navy' : 'white');
+    setColor(product.jersey && isLightColor(product.jersey.base) ? 'navy' : 'white');
   }, [product]);
 
   const nameCheck = validateName(name);
@@ -97,7 +99,7 @@ export const CustomizePage = () => {
           <fieldset>
             <legend className="field-label">1. Jersey</legend>
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
-              {customizable.map((p) => (
+              {CUSTOMIZABLE.map((p) => (
                 <button key={p.id} onClick={() => navigate(`/customize/${p.slug}?name=${encodeURIComponent(name)}&number=${number}`, { replace: true })} aria-pressed={p.id === product.id} aria-label={p.name}
                   className={cn('image-well h-16 w-16 shrink-0 rounded-opt border-2 p-1', p.id === product.id ? 'border-navy dark:border-lime' : 'border-transparent hover:border-line')}>
                   <ProductArt product={p} size={160} alt="" />
@@ -212,8 +214,3 @@ export const CustomizePage = () => {
     </div>
   );
 };
-
-function isLight(hex: string) {
-  const n = parseInt(hex.replace('#', ''), 16);
-  return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 160;
-}
