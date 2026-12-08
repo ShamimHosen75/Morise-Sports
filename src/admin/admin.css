@@ -1,0 +1,13 @@
+/* Admin-only styles. Uses the shop's theme tokens (bg, surface, fg, muted, line, accent, link) so light and dark both work. */
+
+.admin-root { font-size: 14px; }
+.admin-root[data-text='larger'] { font-size: 15.5px; }
+
+@media print {
+  .admin-root aside, .admin-root header, .no-print { display: none !important; }
+  .admin-root main { padding: 0 !important; }
+}
+
+/* Chart series colours, validated for colour-blind separation and 3:1 contrast on each theme's card surface. */
+.admin-root { --c1: #2557a8; --c2: #0e9fb5; --grid: rgb(var(--line)); }
+[data-theme='dark'] .admin-root { --c1: #7daa1b; --c2: #1e9bb8; }

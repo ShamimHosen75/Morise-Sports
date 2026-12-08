@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { BottomBar, CartDrawer, Footer, MobileMenu, SearchDialog, TopBar } from './components/layout/Chrome';
@@ -19,9 +19,23 @@ const ScrollToTop = () => {
   return null;
 };
 
+/** The admin is its own bundle, so shoppers never download it. */
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+
+const AdminLoading = () => <div className="grid min-h-screen place-items-center text-muted" aria-busy="true">Loading admin…</div>;
+
 export const App = () => (
   <BrowserRouter>
     <ScrollToTop />
+    <Routes>
+      <Route path="/admin/*" element={<Suspense fallback={<AdminLoading />}><AdminApp /></Suspense>} />
+      <Route path="*" element={<Storefront />} />
+    </Routes>
+  </BrowserRouter>
+);
+
+const Storefront = () => (
+  <>
     <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-btn focus:bg-lime focus:px-4 focus:py-2 focus:font-bold focus:text-navy">Skip to content</a>
     <div className="flex min-h-screen flex-col">
       <TopBar />
@@ -61,5 +75,5 @@ export const App = () => (
     <CartDrawer />
     <SearchDialog />
     <Toasts />
-  </BrowserRouter>
+  </>
 );

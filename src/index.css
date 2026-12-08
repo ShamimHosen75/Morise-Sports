@@ -145,3 +145,39 @@
 .animate-drawer-left { animation: slide-in-left .25s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
 .animate-sheet { animation: slide-up .25s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Admin dashboard components (src/admin). Kept in the components layer so utilities can override them. */
+@layer components {
+  .a-input {
+    @apply block min-h-[40px] w-full rounded-btn border border-line bg-surface-2 px-3 text-[0.95em] text-fg placeholder:text-muted transition focus:border-cyan focus:outline-none focus:ring-2 focus:ring-cyan/40 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted;
+  }
+  textarea.a-input { @apply py-2 leading-relaxed; }
+  select.a-input { @apply pr-8; }
+  .a-label { @apply mb-1 block text-[0.9em] font-bold text-fg; }
+  .a-help { @apply mt-1 text-[0.82em] leading-snug text-muted; }
+
+  .a-btn {
+    @apply inline-flex min-h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-btn px-3.5 text-[0.92em] font-bold transition duration-150 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .a-btn-primary { @apply bg-lime text-navy hover:bg-lime-hover; }
+  .a-btn-dark { @apply bg-navy text-white hover:bg-navy-raised dark:bg-white dark:text-navy dark:hover:bg-white/90; }
+  .a-btn-outline { @apply border border-line bg-surface-2 text-fg hover:border-fg/40; }
+  .a-btn-ghost { @apply text-fg hover:bg-fg/5; }
+  .a-btn-danger { @apply bg-danger text-white hover:brightness-95; }
+
+  .a-pill { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.75em] font-bold leading-4; }
+
+  .a-table { @apply w-full border-collapse text-left text-[0.92em]; }
+  .a-table th { @apply whitespace-nowrap border-b border-line px-4 py-2.5 text-[0.75em] font-bold uppercase tracking-[0.06em] text-muted; }
+  .a-table td { @apply border-b border-line px-4 py-3 align-middle; }
+  .a-table tbody tr:last-child td { @apply border-b-0; }
+  .a-table tbody tr.is-link { @apply cursor-pointer hover:bg-fg/[0.03]; }
+
+  .a-eyebrow { @apply text-[0.72em] font-bold uppercase tracking-[0.1em] text-muted; }
+  .a-h1 { @apply font-display text-[2.1em] font-extrabold uppercase leading-none tracking-tight; }
+
+  .a-nav-link { @apply flex min-h-[36px] items-center gap-2.5 rounded-btn px-2.5 text-[0.93em] font-semibold text-fg/80 transition hover:bg-fg/5 hover:text-fg; }
+  .a-nav-link.active { @apply bg-navy text-white hover:bg-navy dark:bg-lime dark:text-navy; }
+  .a-subnav-link { @apply flex min-h-[32px] items-center rounded-btn px-2.5 text-[0.88em] font-medium text-muted transition hover:bg-fg/5 hover:text-fg; }
+  .a-subnav-link.active { @apply bg-fg/[0.07] font-bold text-fg; }
+}
