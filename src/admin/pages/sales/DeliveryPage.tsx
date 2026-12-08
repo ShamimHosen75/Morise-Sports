@@ -23,7 +23,7 @@ export const DeliveryPage = () => {
     <>
       <PageHeader title="Delivery zones" intro="What delivery costs and how long it takes. The checkout picks the zone from the customer's district."
         actions={<Btn busy={busy} onClick={() => void run(() => adminApi.delivery.save(d)).then(() => toast({ text: 'Delivery settings saved.' }))}>Save</Btn>} />
-      <Notice tone="warn">Fees and times are still <b>placeholders</b> on the live shop (tagged "To be confirmed"). Confirm the real numbers here, then they need to be copied into the shop config until the backend is connected.</Notice>
+      {adminApi.source === 'mock' ? <Notice tone="warn">Fees and times are still <b>placeholders</b> on the live shop (tagged "To be confirmed"). Confirm the real numbers here, then they need to be copied into the shop config until the backend is connected.</Notice> : <Notice>Checkout charges these fees. Saving updates the shop from the next page load.</Notice>}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {d.zones.map((z, i) => (
           <Card key={z.id} title={z.label} sub={z.id === 'inside-dhaka' ? `${d.insideDhakaDistricts.length} district${d.insideDhakaDistricts.length === 1 ? '' : 's'}` : `${64 - d.insideDhakaDistricts.length} districts`}>

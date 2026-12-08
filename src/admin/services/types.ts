@@ -64,6 +64,12 @@ export interface AdminOrder {
   couponCode?: string;
   campaign?: string;
   notes?: string;
+  /** bKash / Nagad Send money transaction ID typed by the customer. */
+  trxId?: string;
+  email?: string;
+  landmark?: string;
+  /** Set when an online payment went through. */
+  paid?: { provider: string; amount: number; reference: string; at: string };
   courier?: CourierBooking;
   history: OrderEvent[];
 }

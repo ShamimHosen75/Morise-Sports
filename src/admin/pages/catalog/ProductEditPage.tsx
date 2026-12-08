@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ExternalLink, Sparkles, Trash2 } from 'lucide-react';
+import { ExternalLink, Sparkles, Trash2, Upload } from 'lucide-react';
 import { EDITION_LABEL, TEAMS } from '../../../data/catalog';
 import { useUi } from '../../../stores/ui';
 import type { Edition, KitType, Sleeve, Sport } from '../../../types';
@@ -65,6 +65,28 @@ export const ProductEditPage = () => {
     }
   };
 
+  const [uploading, setUploading] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setUploading(true);
+    try {
+      for (const file of Array.from(files)) {
+        const url = await adminApi.media.upload(file);
+        setP((x) => ({ ...x, gallery: [...x.gallery, url], photo: x.photo ?? url }));
+      }
+    } catch (e) { toast({ text: e instanceof Error ? e.message : 'Upload failed.', tone: 'error' }); }
+    finally { setUploading(false); }
+  };
+  const writeWithAi = async () => {
+    setAiBusy(true);
+    try {
+      const context = [p.name, p.edition && EDITION_LABEL[p.edition], team?.name, p.kit && `${p.kit} kit`, p.season && `season ${p.season}`,
+        p.customizable && 'name and number printing available', p.sleeves.length && `sleeves: ${p.sleeves.join(', ')}`].filter(Boolean).join('; ');
+      set('description', await adminApi.ai.write('description', context));
+    } catch (e) { toast({ text: e instanceof Error ? e.message : 'AI could not write this.', tone: 'error' }); }
+    finally { setAiBusy(false); }
+  };
   const addPhoto = () => {
     const url = photoUrl.trim();
     if (!url) return;
@@ -104,9 +126,9 @@ export const ProductEditPage = () => {
           </Card>
 
           <Card title="Description" action={
-            <button type="button" className="a-btn a-btn-outline" disabled={!aiReady} title={aiReady ? '' : 'Connect AI automation first'}
-              onClick={() => set('description', `${p.name}. ${p.edition ? EDITION_LABEL[p.edition] : ''} jersey for ${team?.name ?? 'fans'}${p.season ? `, ${p.season} season` : ''}. Name and number printing available.`)}>
-              <Sparkles className="h-4 w-4" /> Write with AI
+            <button type="button" className="a-btn a-btn-outline" disabled={!aiReady || aiBusy} title={aiReady ? '' : 'Connect AI automation first'}
+              onClick={() => void writeWithAi()}>
+              <Sparkles className="h-4 w-4" /> {aiBusy ? 'Writing…' : 'Write with AI'}
             </button>}>
             <TextArea label="Shown on the product page" rows={5} value={p.description} onChange={(e) => set('description', e.target.value)} help={!aiReady && <>“Write with AI” turns on once <Link to="/admin/integrations/ai" className="text-link underline">AI automation</Link> is connected.</>} />
           </Card>
@@ -131,7 +153,13 @@ export const ProductEditPage = () => {
               <input id="photo-url" className="a-input" placeholder="/products/kits/real-madrid-home-1.webp or pick from the Media library" value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} />
               <Btn type="button" variant="outline" onClick={addPhoto}>Add</Btn>
             </div>
-            <p className="a-help">Uploading new photos needs file storage, which comes with the backend. For now, add photos already in the shop.</p>
+            {adminApi.media.canUpload ? (
+              <label className="a-btn a-btn-outline mt-3 cursor-pointer">
+                <Upload className="h-4 w-4" /> {uploading ? 'Uploading…' : 'Upload photos'}
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" disabled={uploading} onChange={(e) => { void upload(e.target.files); e.target.value = ''; }} />
+              </label>
+            ) : <p className="a-help">Uploading new photos needs file storage, which comes with the backend. For now, add photos already in the shop.</p>}
+            {adminApi.media.canUpload && <p className="a-help">JPG, PNG or WebP up to 5 MB. Square photos on a plain background look best. No people.</p>}
           </Card>
         </>}
         side={<>

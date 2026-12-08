@@ -83,7 +83,7 @@ export const ProductsPage = () => {
     <>
       <PageHeader title="All products" intro="Every jersey and item in the catalogue. Prices tagged To confirm were converted from rupees and still need a BDT price from the owner."
         actions={<BtnLink to="/admin/products/new" variant="dark"><Plus className="h-4 w-4" /> Add product</BtnLink>} />
-      <Notice>Edits here are saved in this preview only. The live shop still reads products from the code catalogue until the backend is connected.</Notice>
+      <Notice>{adminApi.source === 'mock' ? 'Edits here are saved in this preview only. The live shop still reads products from the code catalogue until the backend is connected.' : 'Changes show on the shop from the next page load. Hidden and draft products are not shown to shoppers.'}</Notice>
       <div className="mb-4 space-y-3">
         <FilterTabs value={status} onChange={(v) => { const p = new URLSearchParams(params); if (v === 'all') p.delete('status'); else p.set('status', v); setParams(p, { replace: true }); }}
           options={(['all', 'active', 'draft', 'hidden'] as const).map((s) => ({ value: s, label: s === 'all' ? 'All' : s === 'active' ? 'On the shop' : s === 'draft' ? 'Drafts' : 'Hidden', count: count(s) }))} />
@@ -104,7 +104,7 @@ export const ProductsPage = () => {
         <DataTable rows={rows} columns={columns} rowKey={(p) => p.id} rowHref={(p) => `/admin/products/${p.id}`} caption="Products" empty="No products match." />
       </Card>
       <ConfirmDialog open={Boolean(toDelete)} title={`Delete ${toDelete?.name ?? 'product'}?`} busy={busy} confirmLabel="Delete product"
-        body={<>It is removed from this list, the stock counts and the inventory. Past orders keep their details. Reset sample data in Settings brings sample products back.</>}
+        body={<>It is removed from this list, the stock counts and the inventory. Past orders keep their details.{adminApi.source === 'mock' ? ' Reset sample data in Settings brings sample products back.' : ' This can’t be undone.'}</>}
         onCancel={() => setToDelete(null)} onConfirm={() => void confirmDelete()} />
     </>
   );

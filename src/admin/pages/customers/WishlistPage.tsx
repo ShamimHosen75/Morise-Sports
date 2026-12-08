@@ -21,7 +21,7 @@ export const WishlistPage = () => {
   return (
     <>
       <PageHeader title="Wishlist demand" intro="Jerseys shoppers saved for later, most saved first. A popular jersey that's low on stock is the first thing to restock." />
-      <Notice>Wishlists live in each shopper's own browser today, so the counts need the backend. These are sample numbers.</Notice>
+      <Notice>{adminApi.source === 'mock' ? "Wishlists live in each shopper's own browser today, so the counts need the backend. These are sample numbers." : 'Counted anonymously each time a shopper saves or removes a jersey. Shoppers’ own lists stay on their device.'}</Notice>
       <Card bodyClass="p-0">
         {!rows ? <div className="p-5"><Loading /></div> : (
           <ol>

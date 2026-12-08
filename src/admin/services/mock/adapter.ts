@@ -3,7 +3,8 @@
  * Real shopper orders never reach it and edits here don't change the live shop.
  * Replace with a backend adapter that implements the same AdminApi.
  */
-import { PRODUCTS, teamBySlug } from '../../../data/catalog';
+import { PRODUCTS } from '../../../data/catalog';
+import { toAdminProduct } from '../productMap';
 import type { AdminApi } from '../api';
 import { customersFrom, dashboardStats, riskFor } from '../stats';
 import type {
@@ -27,14 +28,7 @@ const nowIso = () => new Date().toISOString();
 const orders = () => load<AdminOrder[]>('orders', () => seedOrders(seededAt()));
 const saveOrders = (o: AdminOrder[]) => save('orders', o);
 
-const fromCatalog = (): AdminProduct[] =>
-  PRODUCTS.map((p) => ({
-    id: p.id, slug: p.slug, name: p.name, type: p.type, sport: p.sport, team: p.team, league: teamBySlug(p.team)?.league,
-    edition: p.edition, kit: p.kit, season: p.season, price: p.price, regularPrice: p.regularPrice, priceToConfirm: Boolean(p.priceToConfirm),
-    sizes: p.sizes, sleeves: p.sleeves ?? [], fullSleeveFee: p.fullSleeveFee, customizable: p.customizable, has3D: p.has3D,
-    isNew: Boolean(p.isNew), photo: p.photo, gallery: p.gallery ?? (p.photo ? [p.photo] : []), variantGroup: p.variantGroup,
-    description: p.description, status: 'active',
-  }));
+const fromCatalog = (): AdminProduct[] => PRODUCTS.map((p) => toAdminProduct(p));
 
 const products = (): AdminProduct[] => {
   const overrides = load<Record<string, ProductPatch>>('productOverrides', () => ({}));
@@ -218,6 +212,13 @@ export const mockAdapter: AdminApi = {
   automations: { get: async () => wait(load('automations', defaultAutomations)), save: async (a) => save('automations', a) },
   templates: { get: async () => wait(load('templates', defaultTemplates)), save: async (t) => save('templates', t) },
   security: { signIns: async () => wait(seedSignIns(new Date())) },
+  ai: {
+    write: async (kind, context) => wait(kind === 'description'
+      ? `${context}. Name and number printing available. (Sample text: connect the backend and AI automation for real Claude writing.)`
+      : 'Thanks for your message! (Sample reply: connect the backend and AI automation for real Claude drafts.)', 400),
+  },
+  publicSettings: { get: async () => wait(load('public', () => ({}))), save: async (p) => save('public', p) },
+  media: { canUpload: false, upload: async () => { throw new Error('Uploading needs the backend.'); } },
   prefs: {
     get: () => load<AdminPrefs>('prefs', () => ({ sidebar: 'full', textSize: 'standard' })),
     save: (p) => save('prefs', p),

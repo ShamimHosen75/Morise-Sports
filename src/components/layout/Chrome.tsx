@@ -16,16 +16,23 @@ import { taka, cn } from '../../lib/format';
 import { STORE, WHATSAPP_IS_DEMO } from '../../config/business';
 import { whatsappUrl } from '../../lib/whatsapp';
 import { ThemeToggle } from './Header';
+import { SHOP } from '../../lib/shopData';
 
 /* ---------- Announcement / preview banner ---------- */
-export const TopBar = () => (
-  <div className="bg-lime text-navy">
-    <p className="container-page py-2 text-center text-[13px] font-bold">
-      <span className="md:hidden">Name &amp; number printing · Cash on Delivery</span>
-      <span className="hidden md:inline">Name &amp; number printing on selected jerseys · Cash on Delivery across Bangladesh</span>
-    </p>
-  </div>
-);
+export const TopBar = () => {
+  const a = SHOP.site?.announcement;
+  if (a && !a.visible) return null;
+  return (
+    <div className="bg-lime text-navy">
+      <p className="container-page py-2 text-center text-[13px] font-bold">
+        {a ? (a.link ? <Link to={a.link} className="hover:underline">{a.text}</Link> : a.text) : <>
+          <span className="md:hidden">Name &amp; number printing · Cash on Delivery</span>
+          <span className="hidden md:inline">Name &amp; number printing on selected jerseys · Cash on Delivery across Bangladesh</span>
+        </>}
+      </p>
+    </div>
+  );
+};
 
 /* ---------- Mobile menu ---------- */
 export const MobileMenu = () => {
@@ -323,7 +330,7 @@ export const Footer = () => {
       </div>
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-5 text-[13px] text-white/60 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} Morise Sports. {STORE.tagline}</p>
+          <p>{SHOP.site?.footer.text ? SHOP.site.footer.text.replace(/^©\s*/, `© ${new Date().getFullYear()} `) : `© ${new Date().getFullYear()} Morise Sports. ${STORE.tagline}`}</p>
           <p>Payment: Cash on Delivery · WhatsApp order</p>
         </div>
       </div>

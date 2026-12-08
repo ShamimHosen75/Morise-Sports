@@ -1,11 +1,12 @@
 /**
- * The one place that decides where admin data comes from.
- * Today: the localStorage mock (sample data). Later: set VITE_ADMIN_DATA=remote and add a
- * backend adapter (e.g. services/supabase/adapter.ts) that implements AdminApi.
+ * The one place that decides where admin data comes from: the Supabase database when the
+ * VITE_SUPABASE_* settings are present, otherwise the localStorage sample data.
  */
 import type { AdminApi } from './api';
 import { mockAdapter } from './mock/adapter';
+import { createSupabaseAdapter } from './supabase/adapter';
+import { supabase } from '../../lib/supabase';
 
-export const adminApi: AdminApi = mockAdapter;
+export const adminApi: AdminApi = supabase ? createSupabaseAdapter(supabase) : mockAdapter;
 export type { AdminApi } from './api';
 export * from './types';

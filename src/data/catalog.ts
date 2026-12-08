@@ -275,6 +275,15 @@ export const PRODUCTS: Product[] = ALL_PRODUCTS.filter((p) => p.photo);
 /** Teams that have at least one listed product. */
 export const TEAMS: Team[] = ALL_TEAMS.filter((t) => PRODUCTS.some((p) => p.team === t.slug));
 
+/** Swaps in the catalogue loaded from the database (keeps the same arrays so every import sees it). */
+export const replaceCatalog = (products: Product[]) => {
+  PRODUCTS.splice(0, PRODUCTS.length, ...products);
+  TEAMS.splice(0, TEAMS.length, ...ALL_TEAMS.filter((t) => PRODUCTS.some((p) => p.team === t.slug)));
+};
+
+/** Every known team, listed or not (the admin's team picker). */
+export const ALL_TEAM_LIST: readonly Team[] = ALL_TEAMS;
+
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
 export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
 

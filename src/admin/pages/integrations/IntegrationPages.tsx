@@ -73,12 +73,44 @@ const PAYMENT_FORMS = {
   sslcommerz: { title: 'SSLCommerz', formSub: 'SSLCommerz merchant panel > API credentials', fields: [{ key: 'storeId', label: 'Store ID' }], secrets: [{ key: 'storePassword', label: 'Store password' }] },
 } as const;
 
+/** bKash / Nagad "Send money" at checkout: works with a personal or merchant number, no API keys needed. */
+const SendMoneyCard = () => {
+  const { data } = useAdminQuery(() => adminApi.publicSettings.get());
+  const [v, setV] = useState<{ bkash: boolean; nagad: boolean; bkashNumber: string; nagadNumber: string }>();
+  const { run, busy } = useMutate();
+  const toast = useUi((s) => s.toast);
+  if (data && !v) setV({ bkash: Boolean(data.payments?.bkash), nagad: Boolean(data.payments?.nagad), bkashNumber: data.bkashNumber ?? '', nagadNumber: data.nagadNumber ?? '' });
+  if (!v) return null;
+  const valid = (n: string) => /^01[3-9]\d{8}$/.test(n.replace(/\D/g, ''));
+  const save = async () => {
+    if ((v.bkash && !valid(v.bkashNumber)) || (v.nagad && !valid(v.nagadNumber))) { toast({ text: 'Enter the 11-digit number for each method you turn on.', tone: 'error' }); return; }
+    await run(() => adminApi.publicSettings.save({ bkashNumber: v.bkashNumber.replace(/\D/g, ''), nagadNumber: v.nagadNumber.replace(/\D/g, ''), payments: { bkash: v.bkash, nagad: v.nagad } }));
+    toast({ text: 'Payment options saved. Checkout shows them from the next page load.' });
+  };
+  return (
+    <Card className="mb-5" title="bKash and Nagad “Send money” at checkout" sub="The customer sends the total to your number and types the transaction ID. Staff check it in the bKash or Nagad app before confirming the order. No API keys needed.">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="space-y-2">
+          <Check label="Offer bKash Send money" checked={v.bkash} onChange={(c) => setV({ ...v, bkash: c })} />
+          <TextInput label="bKash number" inputMode="tel" placeholder="01XXXXXXXXX" value={v.bkashNumber} onChange={(e) => setV({ ...v, bkashNumber: e.target.value })} />
+        </div>
+        <div className="space-y-2">
+          <Check label="Offer Nagad Send money" checked={v.nagad} onChange={(c) => setV({ ...v, nagad: c })} />
+          <TextInput label="Nagad number" inputMode="tel" placeholder="01XXXXXXXXX" value={v.nagadNumber} onChange={(e) => setV({ ...v, nagadNumber: e.target.value })} />
+        </div>
+      </div>
+      <Btn className="mt-4" busy={busy} onClick={() => void save()}>Save payment options</Btn>
+    </Card>
+  );
+};
+
 export const PaymentsPage = () => {
   const initial = (new URLSearchParams(window.location.search).get('gw') as keyof typeof PAYMENT_FORMS | null) ?? 'bkash';
   const [gw, setGw] = useState<keyof typeof PAYMENT_FORMS>(PAYMENT_FORMS[initial] ? initial : 'bkash');
   const f = PAYMENT_FORMS[gw];
   return (
     <>
+      {adminApi.source === 'remote' && <SendMoneyCard />}
       <div className="mb-4"><Segmented label="Payment gateway" value={gw} onChange={setGw} options={[{ value: 'bkash', label: 'bKash' }, { value: 'nagad', label: 'Nagad' }, { value: 'sslcommerz', label: 'SSLCommerz' }]} /></div>
       <IntegrationPage key={gw} id={gw} title={`Payment gateways · ${f.title}`}
         intro="The shop takes Cash on Delivery today. Online payment is optional; a common use is a small advance for personalised jerseys, which can't be returned."
@@ -226,7 +258,7 @@ curl -H "Authorization: Bearer msk_…" https://morise-sports.vercel.app/api/v1/
 
 export const WebhooksPage = () => (
   <>
-    <Notice>The API and webhooks need the backend. Endpoints and keys saved here are kept for when it's connected; nothing is sent yet.</Notice>
+    <Notice>{adminApi.source === 'mock' ? "The API and webhooks need the backend. Endpoints and keys saved here are kept for when it's connected; nothing is sent yet." : 'Each event is sent as a JSON POST with an X-Morise-Event header naming the event. API keys work with the /functions/v1/api endpoint (see docs/BACKEND.md).'}</Notice>
     <IntegrationPage id="webhooks" title="API & Webhooks" intro="Connect other apps: webhooks tell them the moment something happens, and an API key lets them read orders and products."
       formTitle="Settings" formSub="Webhooks are signed; keys are read only"
       options={[{ key: 'enabled', label: 'API on', help: 'Turn off to stop every key at once.' }]}

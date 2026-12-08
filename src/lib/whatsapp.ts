@@ -22,6 +22,9 @@ export interface OrderDraft {
   deliveryLabel: string;
   deliveryFee: number;
   paymentLabel: string;
+  /** Set when the order was saved to the database. */
+  orderNumber?: string;
+  discount?: number;
 }
 
 const SLEEVE = { half: 'Half sleeve', full: 'Full sleeve' } as const;
@@ -32,7 +35,7 @@ export const buildOrderMessage = (o: OrderDraft): string => {
   const totals = cartTotals(o.lines.map((x) => x.line));
   const out: string[] = [
     'Hello Morise Sports!',
-    'I would like to place the following order.',
+    o.orderNumber ? `I just placed order ${o.orderNumber} on the website.` : 'I would like to place the following order.',
     '',
     `Customer Name: ${c.name}`,
     `Phone: ${c.phone}`,
@@ -64,8 +67,9 @@ export const buildOrderMessage = (o: OrderDraft): string => {
   out.push(
     '',
     `Subtotal: ${taka(totals.subtotal)}`,
+    ...(o.discount ? [`Discount: -${taka(o.discount)}`] : []),
     `Delivery Charge (${o.deliveryLabel}): ${taka(o.deliveryFee)}`,
-    `Estimated Total: ${taka(totals.subtotal + o.deliveryFee)}`,
+    `${o.orderNumber ? 'Total' : 'Estimated Total'}: ${taka(totals.subtotal - (o.discount ?? 0) + o.deliveryFee)}`,
     `Payment Method: ${o.paymentLabel}`,
   );
   if (c.notes) out.push(`Notes: ${c.notes}`);

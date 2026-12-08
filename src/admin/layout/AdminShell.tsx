@@ -7,7 +7,7 @@ import { cn } from '../../lib/format';
 import { adminApi } from '../services';
 import { SampleBadge } from '../components/ui';
 import { usePrefs } from '../hooks/usePrefs';
-import { lockAdmin } from './Gate';
+import { lockAdmin, useAdminUser } from './Gate';
 import { NAV, type NavGroup } from './nav';
 
 const isIn = (g: NavGroup, path: string) =>
@@ -66,24 +66,27 @@ const SidebarNav = ({ compact, onNavigate }: { compact: boolean; onNavigate?: ()
   );
 };
 
-const SidebarFooter = ({ compact }: { compact: boolean }) => (
+const SidebarFooter = ({ compact }: { compact: boolean }) => {
+  const email = useAdminUser((s) => s.email);
+  return (
   <div className="space-y-0.5 border-t border-line p-3">
     <Link to="/" className={cn('a-nav-link', compact && 'justify-center px-0')} title="Back to store"><Store className="h-[18px] w-[18px]" />{!compact && 'Back to store'}</Link>
-    <button onClick={lockAdmin} className={cn('a-nav-link w-full text-danger hover:text-danger', compact && 'justify-center px-0')} title="Lock admin">
-      <Lock className="h-[18px] w-[18px]" />{!compact && 'Lock admin'}
+    <button onClick={() => void lockAdmin()} className={cn('a-nav-link w-full text-danger hover:text-danger', compact && 'justify-center px-0')} title={email ? 'Sign out' : 'Lock admin'}>
+      <Lock className="h-[18px] w-[18px]" />{!compact && (email ? 'Sign out' : 'Lock admin')}
     </button>
     {!compact && (
       <div className="mt-2 flex items-center gap-2.5 rounded-btn px-2 py-1.5">
-        <span className="grid grid-cols-1 h-8 w-8 place-items-center rounded-full bg-navy text-[0.85em] font-extrabold text-lime dark:bg-lime dark:text-navy">M</span>
+        <span className="grid grid-cols-1 h-8 w-8 place-items-center rounded-full bg-navy text-[0.85em] font-extrabold uppercase text-lime dark:bg-lime dark:text-navy">{email?.[0] ?? 'M'}</span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[0.88em] font-bold">Shop owner</p>
-          <p className="truncate text-[0.75em] text-muted">Preview login</p>
+          <p className="truncate text-[0.88em] font-bold">{email ? email.split('@')[0] : 'Shop owner'}</p>
+          <p className="truncate text-[0.75em] text-muted" title={email ?? undefined}>{email ?? 'Preview login'}</p>
         </div>
         <span className="a-pill border-line text-muted">Admin</span>
       </div>
     )}
   </div>
-);
+  );
+};
 
 const GlobalSearch = () => {
   const [q, setQ] = useState('');

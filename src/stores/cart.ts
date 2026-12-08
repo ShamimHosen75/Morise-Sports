@@ -4,6 +4,7 @@ import type { CartLine, Customization, Sleeve } from '../types';
 import { productById } from '../data/catalog';
 import { lineKey, unitPriceFor } from '../lib/cart';
 import { customizationFee } from '../config/customization';
+import { track } from '../lib/tracking';
 
 export interface AddInput {
   productId: string;
@@ -53,6 +54,7 @@ export const useCart = create<CartState>()(
       add: (i) => {
         const line = makeLine(i);
         if (!line) return null;
+        track('add_to_cart', { value: (line.unitPrice + line.customizationFee) * line.qty, ids: [line.productId] });
         set((s) => {
           const existing = s.lines.find((l) => l.key === line.key);
           if (existing)

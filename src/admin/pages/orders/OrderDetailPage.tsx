@@ -76,7 +76,7 @@ export const OrderDetailPage = () => {
       <PrintSlip o={o} />
       <div className="print:hidden">
         <PageHeader title={o.number} back={{ to: '/admin/orders', label: 'Orders' }}
-          intro={<>Placed {when(o.createdAt)} · {PAYMENT_LABEL[o.payment]}{o.campaign && <> · campaign <b>{o.campaign}</b></>}</>}
+          intro={<>Placed {when(o.createdAt)} · {PAYMENT_LABEL[o.payment]}{o.trxId && <> · TrxID <b className="font-mono">{o.trxId}</b> (check it in the {o.payment === 'nagad' ? 'Nagad' : 'bKash'} app)</>}{o.paid && <> · <b>paid {taka(o.paid.amount)}</b></>}{o.couponCode && <> · coupon <b>{o.couponCode}</b></>}{o.campaign && <> · campaign <b>{o.campaign}</b></>}</>}
           status={<Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Pill>}
           actions={<>
             {nextStatuses(o).map((s) => (
@@ -159,6 +159,8 @@ export const OrderDetailPage = () => {
                 ['Phone', o.customer.phone],
                 ['Address', `${o.customer.address}${o.customer.area ? `, ${o.customer.area}` : ''}`],
                 ['District', `${o.customer.district}, ${o.customer.division}`],
+                ...(o.landmark ? [['Landmark', o.landmark] as [string, string]] : []),
+                ...(o.email ? [['Email', o.email] as [string, string]] : []),
               ]} />
               <div className="mt-4 flex gap-2">
                 <a href={`tel:${o.customer.phone}`} className="a-btn a-btn-outline flex-1"><Phone className="h-4 w-4" /> Call</a>

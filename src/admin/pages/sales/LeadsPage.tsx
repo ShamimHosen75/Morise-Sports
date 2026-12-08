@@ -37,7 +37,9 @@ export const LeadsPage = () => {
   return (
     <>
       <PageHeader title="Checkout leads" intro="Shoppers who filled in the checkout form but didn't send their order on WhatsApp. A friendly message often saves the sale." />
-      <Notice>Needs the backend: the shop can only record these once checkout saves a draft before opening WhatsApp. The list below is sample data.</Notice>
+      {adminApi.source === 'mock'
+        ? <Notice>Needs the backend: the shop can only record these once checkout saves a draft before opening WhatsApp. The list below is sample data.</Notice>
+        : <Notice>Saved as soon as a shopper types a valid mobile number at checkout. Marked Converted automatically when they place the order.</Notice>}
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Waiting for a message" value={data?.filter((l) => l.status === 'new').length ?? '–'} />
         <Kpi label="Open leads" value={open.length} />

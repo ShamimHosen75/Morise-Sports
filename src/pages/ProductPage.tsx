@@ -19,6 +19,7 @@ import { NotFound } from './ContentPages';
 import { CustomizerTeaser } from '../sections/HomeSections';
 import { prefersReducedMotion } from '../lib/capabilities';
 import { canCustomize, useSelectedJersey } from '../stores/selectedJersey';
+import { track } from '../lib/tracking';
 
 export const ProductPage = () => {
   const { slug = '' } = useParams();
@@ -34,6 +35,7 @@ export const ProductPage = () => {
   const [guide, setGuide] = useState(false);
   const selectJersey = useSelectedJersey((s) => s.select);
   useDocumentTitle(product?.name ?? 'Product');
+  useEffect(() => { if (product) track('view_item', { value: product.price, ids: [product.id], name: product.name }); }, [product]);
 
   useEffect(() => {
     // Keep the chosen size when switching between kits of the same jersey.

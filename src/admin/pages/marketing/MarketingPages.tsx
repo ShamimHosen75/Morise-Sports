@@ -194,6 +194,41 @@ const TEMPLATE_LABEL: Record<keyof WhatsAppTemplates, string> = {
 };
 const SAMPLE_VARS = { name: 'Tanvir', order: 'MS-1042', total: '৳1,520', cod: '৳1,520', estimate: '1–2 days', tracking: 'SF8K2M1Q', print: 'TANVIR #10 (Classic Block, White)' };
 
+/** The shop's WhatsApp number: saved in the database with the backend, else the VITE_WHATSAPP_NUMBER setting. */
+const OrderNumberCard = () => {
+  const remote = adminApi.source === 'remote';
+  const { data } = useAdminQuery(() => adminApi.publicSettings.get());
+  const [num, setNum] = useState('');
+  const { run, busy } = useMutate();
+  const toast = useUi((s) => s.toast);
+  useEffect(() => { if (data) setNum(data.whatsappNumber ?? ''); }, [data]);
+  const current = remote ? (data?.whatsappNumber || '') : WHATSAPP_NUMBER;
+  const save = async () => {
+    let d = num.replace(/\D/g, '');
+    if (d.startsWith('01')) d = `88${d}`;
+    if (!/^8801[3-9]\d{8}$/.test(d)) { toast({ text: 'Enter a Bangladeshi WhatsApp number, e.g. 01712345678.', tone: 'error' }); return; }
+    await run(() => adminApi.publicSettings.save({ whatsappNumber: d }));
+    setNum(d);
+    toast({ text: 'WhatsApp number saved. The shop uses it from the next page load.' });
+  };
+  return (
+    <Card title="Order number" sub="Where the shop's “Order on WhatsApp” buttons send customers">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="font-mono text-[1.2em] font-bold">{current ? `+${current}` : 'Not set'}</p>
+        {remote ? (current ? <Pill tone="ok">Live</Pill> : <Pill tone="bad">Not set yet</Pill>) : WHATSAPP_IS_DEMO ? <Pill tone="bad">Demo number, not Morise Sports</Pill> : <Pill tone="ok">Live</Pill>}
+      </div>
+      {remote ? (
+        <div className="mt-3 flex max-w-md flex-wrap items-end gap-2">
+          <TextInput className="min-w-[200px] flex-1" label="WhatsApp number" inputMode="tel" placeholder="01XXXXXXXXX" value={num} onChange={(e) => setNum(e.target.value)} />
+          <Btn busy={busy} onClick={() => void save()}>Save</Btn>
+        </div>
+      ) : (
+        <p className="a-help mt-2">Change it with the <code className="font-mono">VITE_WHATSAPP_NUMBER</code> setting in Vercel (digits with 880), then redeploy. This is the most important launch step.</p>
+      )}
+    </Card>
+  );
+};
+
 const WhatsAppTop = () => {
   const { data } = useAdminQuery(() => adminApi.templates.get());
   const [t, setT] = useState<WhatsAppTemplates>();
@@ -203,13 +238,7 @@ const WhatsAppTop = () => {
   useEffect(() => { if (data) setT(data); }, [data]);
   return (
     <div className="mb-5 space-y-5">
-      <Card title="Order number" sub="Where the shop's “Order on WhatsApp” buttons send customers">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="font-mono text-[1.2em] font-bold">+{WHATSAPP_NUMBER}</p>
-          {WHATSAPP_IS_DEMO ? <Pill tone="bad">Demo number, not Morise Sports</Pill> : <Pill tone="ok">Live</Pill>}
-        </div>
-        <p className="a-help mt-2">Change it with the <code className="font-mono">VITE_WHATSAPP_NUMBER</code> setting in Vercel (digits with 880), then redeploy. This is the most important launch step.</p>
-      </Card>
+      <OrderNumberCard />
       {t && (
         <Card title="Message wording" sub="Used by the reply buttons on each order. {name}, {order}, {total}, {cod}, {estimate}, {tracking} and {print} are filled in."
           action={<Btn busy={busy} onClick={() => void run(() => adminApi.templates.save(t)).then(() => toast({ text: 'Messages saved.' }))}>Save messages</Btn>}>

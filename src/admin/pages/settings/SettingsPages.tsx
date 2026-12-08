@@ -6,13 +6,16 @@ import { CUSTOMIZATION } from '../../../config/customization';
 import { useTheme } from '../../../stores/theme';
 import { useUi } from '../../../stores/ui';
 import { cn } from '../../../lib/format';
-import { adminApi, type IntegrationId, type NotificationSettings } from '../../services';
+import { adminApi, type DeliverySettings, type IntegrationId, type NotificationSettings, type SiteContent } from '../../services';
+import type { PublicSettings } from '../../../lib/shopData';
 import { useAdminQuery, useMutate } from '../../hooks/useAdminQuery';
 import { usePrefs } from '../../hooks/usePrefs';
 import { when } from '../../lib';
 import { SETTINGS_NAV } from '../../layout/nav';
 import { IntegrationStatus, isConnected } from '../../components/integration';
 import { Btn, Card, Check, Loading, PageHeader, Pill, TextInput } from '../../components/ui';
+import { supabase } from '../../../lib/supabase';
+import { useAdminUser } from '../../layout/Gate';
 
 export const INTEGRATION_NAMES: [IntegrationId, string, string][] = [
   ['bkash', 'bKash', '/admin/integrations/payments'],
@@ -47,16 +50,16 @@ const DESCRIPTIONS: Record<string, string> = {
   '/admin/integrations/webhooks': 'Send order events to other apps.',
 };
 
-/** What the owner still needs to confirm before launch (all flagged in code as placeholders). */
-const setupItems = () => [
-  { done: !WHATSAPP_IS_DEMO, label: 'Real WhatsApp order number', to: '/admin/marketing/whatsapp' },
-  { done: !DELIVERY_ZONES.some((z) => z.placeholder), label: 'Delivery fees and times', to: '/admin/delivery' },
-  { done: !RETURNS.placeholder, label: 'Return and exchange terms', to: '/admin/site/policy/returns' },
+/** What the owner still needs to confirm before launch. With the backend, read from the saved settings. */
+const setupItems = (live?: { pub: PublicSettings; site: SiteContent; delivery: DeliverySettings }) => [
+  { done: live ? Boolean(live.pub.whatsappNumber) : !WHATSAPP_IS_DEMO, label: 'Real WhatsApp order number', to: '/admin/marketing/whatsapp' },
+  { done: live ? live.delivery.zones.some((z, i) => z.fee !== DELIVERY_ZONES[i]?.fee || z.estimate !== DELIVERY_ZONES[i]?.estimate) : !DELIVERY_ZONES.some((z) => z.placeholder), label: 'Delivery fees and times', to: '/admin/delivery' },
+  { done: live ? live.site.policies.returns.body.trim() !== RETURNS.summary : !RETURNS.placeholder, label: 'Return and exchange terms', to: '/admin/site/policy/returns' },
   { done: !CUSTOMIZATION.placeholder, label: 'Name, number and badge print prices', to: '/admin/editions' },
-  { done: !STORE.phone.placeholder && !STORE.email.placeholder, label: 'Shop phone, email and address', to: '/admin/site/contact' },
+  { done: live ? live.site.contact.phone !== STORE.phone.value && live.site.contact.email !== STORE.email.value : !STORE.phone.placeholder && !STORE.email.placeholder, label: 'Shop phone, email and address', to: '/admin/site/contact' },
   { done: !STORE.catalogIsSample, label: 'Confirmed BDT prices (some converted from rupees)', to: '/admin/products' },
   { done: false, label: 'White logo for dark backgrounds', to: '/admin/media' },
-  { done: false, label: 'Backend for real orders and admin login', to: '/admin/settings/security' },
+  { done: adminApi.source === 'remote', label: 'Backend for real orders and admin login', to: '/admin/settings/security' },
 ];
 
 export const SettingsOverview = () => {
@@ -70,7 +73,10 @@ export const SettingsOverview = () => {
     await run(async () => { for (const [id] of INTEGRATION_NAMES) if (Object.values(data[id].secrets).some(Boolean) || Object.values(data[id].fields).some(Boolean)) await adminApi.integrations.check(id); });
     toast({ text: 'Checked every connection with saved keys.' });
   };
-  const items = setupItems();
+  const { data: pub } = useAdminQuery(() => adminApi.publicSettings.get());
+  const { data: site } = useAdminQuery(() => adminApi.site.get());
+  const { data: delivery } = useAdminQuery(() => adminApi.delivery.get());
+  const items = setupItems(adminApi.source === 'remote' && pub && site && delivery ? { pub, site, delivery } : undefined);
   const reset = async () => { await adminApi.resetSampleData(); window.location.reload(); };
 
   return (
@@ -114,9 +120,11 @@ export const SettingsOverview = () => {
           </div>
         </section>
       ))}
-      <Card title="Sample data" sub="Start again with fresh sample orders, stock and messages. Only affects this browser.">
-        <Btn variant="danger" onClick={() => void reset()}>Reset sample data</Btn>
-      </Card>
+      {adminApi.source === 'mock' && (
+        <Card title="Sample data" sub="Start again with fresh sample orders, stock and messages. Only affects this browser.">
+          <Btn variant="danger" onClick={() => void reset()}>Reset sample data</Btn>
+        </Card>
+      )}
     </>
   );
 };
@@ -164,8 +172,110 @@ export const AppearancePage = () => {
   );
 };
 
+const LiveSecurity = () => {
+  const db = supabase!;
+  const toast = useUi((s) => s.toast);
+  const me = useAdminUser((s) => s.email);
+  const { data: signIns } = useAdminQuery(() => adminApi.security.signIns());
+  const [team, setTeam] = useState<string[]>();
+  const [newEmail, setNewEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [factor, setFactor] = useState<{ id: string; verified: boolean } | null>(null);
+  const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string } | null>(null);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const loadTeam = async () => { const { data } = await db.from('admin_users').select('email').order('created_at'); setTeam((data ?? []).map((r) => r.email as string)); };
+  const loadFactor = async () => { const { data } = await db.auth.mfa.listFactors(); const f = data?.totp.find((x) => x.status === 'verified'); setFactor(f ? { id: f.id, verified: true } : null); };
+  useEffect(() => { void loadTeam(); void loadFactor(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const act = async (fn: () => Promise<{ error: { message: string } | null }>, okText: string) => {
+    setBusy(true); const { error } = await fn(); setBusy(false);
+    toast(error ? { text: error.message, tone: 'error' } : { text: okText });
+    return !error;
+  };
+  const addAdmin = async () => {
+    const e = newEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { toast({ text: 'That email doesn’t look right.', tone: 'error' }); return; }
+    if (await act(async () => db.from('admin_users').insert({ email: e }), `${e} can now set up an admin account.`)) { setNewEmail(''); void loadTeam(); }
+  };
+  const startEnroll = async () => {
+    // Clear half-finished setups first so a new QR code can be made.
+    const { data } = await db.auth.mfa.listFactors();
+    for (const f of data?.all ?? []) if (f.status !== 'verified') await db.auth.mfa.unenroll({ factorId: f.id });
+    const r = await db.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Morise admin ${Date.now()}` });
+    if (r.error) { toast({ text: r.error.message, tone: 'error' }); return; }
+    setEnroll({ id: r.data.id, qr: r.data.totp.qr_code, secret: r.data.totp.secret });
+  };
+  const finishEnroll = async () => {
+    if (!enroll) return;
+    if (await act(async () => db.auth.mfa.challengeAndVerify({ factorId: enroll.id, code: code.trim() }), 'Two-step login is on.')) { setEnroll(null); setCode(''); void loadFactor(); }
+  };
+  return (
+    <>
+      <PageHeader title="Login security" intro="Who can open the dashboard, your password, two-step login and signed-in devices." />
+      <div className="space-y-5">
+        <Card title="Admin team" sub="Only these emails can open the dashboard. A new person opens /admin, picks “First time? Set up account” and uses this email.">
+          {!team ? <Loading /> : (
+            <ul className="mb-4 divide-y divide-line rounded-btn border border-line">
+              {team.map((e) => (
+                <li key={e} className="flex items-center justify-between gap-3 px-3 py-2 text-[0.9em]">
+                  <span className="min-w-0 truncate font-semibold">{e}{e === me && <span className="ml-2 text-muted">(you)</span>}</span>
+                  {e !== me && <Btn variant="ghost" className="text-danger" onClick={() => void act(async () => db.from('admin_users').delete().eq('email', e), `${e} removed.`).then(() => loadTeam())}>Remove</Btn>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex max-w-lg flex-wrap items-end gap-2">
+            <TextInput className="min-w-[220px] flex-1" label="Add an admin by email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="staff@example.com" />
+            <Btn busy={busy} onClick={() => void addAdmin()}>Add</Btn>
+          </div>
+        </Card>
+        <Card title="Two-step login" sub="A 6-digit code from an app on your phone (Google Authenticator, Microsoft Authenticator or 1Password), after your password.">
+          {factor ? (
+            <div className="flex flex-wrap items-center gap-3"><Pill tone="ok">On</Pill>
+              <Btn variant="outline" onClick={() => void act(async () => db.auth.mfa.unenroll({ factorId: factor.id }), 'Two-step login is off.').then(() => loadFactor())}>Turn off</Btn></div>
+          ) : enroll ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[180px_1fr]">
+              <img src={enroll.qr} alt="QR code for your authenticator app" className="h-[180px] w-[180px] rounded-btn bg-white p-2" />
+              <div className="max-w-sm">
+                <p className="text-[0.9em]">Scan this with your authenticator app, or type the key <code className="break-all font-mono">{enroll.secret}</code>. Then enter the 6-digit code it shows.</p>
+                <TextInput className="mt-3" label="Code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+                <Btn className="mt-3" busy={busy} disabled={code.length !== 6} onClick={() => void finishEnroll()}>Turn on</Btn>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3"><Pill>Off</Pill><Btn onClick={() => void startEnroll()}>Set up two-step login</Btn></div>
+          )}
+        </Card>
+        <Card title="Password">
+          <div className="grid max-w-md grid-cols-1 gap-4">
+            <TextInput label="New password" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} help="At least 10 characters. A short sentence works well." />
+          </div>
+          <Btn className="mt-4" busy={busy} disabled={pw.length < 10} onClick={() => void act(async () => db.auth.updateUser({ password: pw }), 'Password changed.').then((ok) => ok && setPw(''))}>Change password</Btn>
+        </Card>
+        <Card title="Signed-in devices" sub="Lost a phone, or signed in on a shared computer? Sign those devices out.">
+          <div className="flex flex-wrap gap-2">
+            <Btn variant="outline" onClick={() => void act(async () => db.auth.signOut({ scope: 'others' }), 'Other devices are signed out.')}>Log out of other devices</Btn>
+            <Btn variant="danger" onClick={() => void db.auth.signOut({ scope: 'global' }).then(() => window.location.assign('/admin'))}>Log out of all devices</Btn>
+          </div>
+        </Card>
+        <Card title="Recent sign-ins" bodyClass="p-0">
+          {!signIns ? <div className="p-5"><Loading /></div> : !signIns.length ? <p className="p-5 text-muted">No sign-ins yet.</p> : (
+            <div className="overflow-x-auto">
+              <table className="a-table">
+                <thead><tr><th>When</th><th>Device</th><th>Account</th></tr></thead>
+                <tbody>{signIns.map((x) => <tr key={x.at}><td>{when(x.at)}</td><td>{x.device}</td><td>{x.place}</td></tr>)}</tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
+    </>
+  );
+};
+
 export const SecurityPage = () => {
   const { data } = useAdminQuery(() => adminApi.security.signIns());
+  if (adminApi.source === 'remote') return <LiveSecurity />;
   return (
     <>
       <PageHeader title="Login security" intro="Who can open the dashboard and from where." />

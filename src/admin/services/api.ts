@@ -5,6 +5,7 @@ import type {
   NotificationSettings, OrderStatus, PrintStage, ProductPatch, ReturnRequest, ReturnStatus, RiskFlag, SignIn, SiteContent,
   SizeGuide, StockMap, WebhookEndpoint, WhatsAppTemplates,
 } from './types';
+import type { PublicSettings } from '../../lib/shopData';
 
 export interface OrderQuery {
   status?: OrderStatus | 'all';
@@ -65,6 +66,12 @@ export interface AdminApi {
   automations: { get(): Promise<AutomationSettings>; save(a: AutomationSettings): Promise<void> };
   templates: { get(): Promise<WhatsAppTemplates>; save(t: WhatsAppTemplates): Promise<void> };
   security: { signIns(): Promise<SignIn[]> };
+  /** Claude, through the saved key (server side). Throws when AI isn't connected. */
+  ai: { write(kind: 'description' | 'reply', context: string): Promise<string> };
+  /** Values the shop reads: order WhatsApp number, bKash/Nagad "Send money" numbers, Pixel and GA4 ids. */
+  publicSettings: { get(): Promise<PublicSettings>; save(p: PublicSettings): Promise<void> };
+  /** Product photo storage. `upload` returns the public address of the file. */
+  media: { canUpload: boolean; upload(file: File): Promise<string> };
   prefs: { get(): AdminPrefs; save(p: AdminPrefs): void };
 
   resetSampleData(): Promise<void>;

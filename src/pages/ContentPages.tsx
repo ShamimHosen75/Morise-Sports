@@ -7,6 +7,90 @@ import { WhatsAppIcon } from '../components/ui/icons';
 import { whatsappUrl } from '../lib/whatsapp';
 import { useDocumentTitle } from '../lib/hooks';
 import { taka, cn } from '../lib/format';
+import { SHOP } from '../lib/shopData';
+import { supabase } from '../lib/supabase';
+import { isValidBdPhone, normalizeBdPhone } from '../data/bangladesh';
+
+/** Owner-written text from the admin: blank lines start new paragraphs. */
+const Paras = ({ text }: { text: string }) => <>{text.split(/\n\s*\n/).map((t, i) => <p key={i} className="whitespace-pre-line">{t.trim()}</p>)}</>;
+const policy = (k: 'privacy' | 'returns' | 'delivery' | 'terms') => SHOP.site?.policies[k];
+
+/* ---------- Forms that send to the admin ---------- */
+const ContactForm = () => {
+  const [f, setF] = useState({ name: '', phone: '', topic: 'other', text: '' });
+  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
+  const [err, setErr] = useState('');
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (f.name.trim().length < 2) return setErr('Please enter your name.');
+    if (f.phone && !isValidBdPhone(f.phone)) return setErr('Enter a Bangladeshi mobile number, e.g. 01712345678.');
+    if (f.text.trim().length < 5) return setErr('Please write your message.');
+    setErr(''); setState('busy');
+    const { error } = await supabase!.rpc('send_message', { p: { ...f, phone: f.phone ? normalizeBdPhone(f.phone) : '' } });
+    setState(error ? 'error' : 'sent');
+  };
+  if (state === 'sent') return <p role="status" className="not-prose mt-6 rounded-opt border border-success/40 bg-success/5 p-4 text-sm font-semibold">Thanks, {f.name.split(' ')[0]}! We got your message and will reply soon.</p>;
+  return (
+    <form onSubmit={(e) => void send(e)} noValidate className="not-prose mt-8 space-y-3 rounded-card border border-line p-5">
+      <h2 className="text-2xl">Send us a message</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm font-bold">Name<input className="field mt-1" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="name" /></label>
+        <label className="block text-sm font-bold">Mobile (optional)<input className="field mt-1" type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} autoComplete="tel" placeholder="01XXXXXXXXX" /></label>
+      </div>
+      <label className="block text-sm font-bold">About
+        <select className="field mt-1" value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })}>
+          <option value="size">Sizes</option><option value="print">Name &amp; number printing</option><option value="stock">Stock</option>
+          <option value="order">An order</option><option value="delivery">Delivery</option><option value="other">Something else</option>
+        </select>
+      </label>
+      <label className="block text-sm font-bold">Message<textarea className="field mt-1 py-3" rows={4} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} /></label>
+      {(err || state === 'error') && <p role="alert" className="text-sm font-semibold text-danger">{err || 'Couldn’t send. Please try again or message us on WhatsApp.'}</p>}
+      <button className="btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send message'}</button>
+    </form>
+  );
+};
+
+const ReturnForm = () => {
+  const [f, setF] = useState({ orderNumber: '', phone: '', type: 'exchange', reason: 'too-small', newSize: '' });
+  const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
+  const [err, setErr] = useState('');
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^ms-?\d+$/i.test(f.orderNumber.trim())) return setErr('Enter your order number, e.g. MS-1042.');
+    if (!isValidBdPhone(f.phone)) return setErr('Enter the mobile number used for the order.');
+    setErr(''); setState('busy');
+    const num = f.orderNumber.trim().toUpperCase().replace(/^MS-?/, 'MS-');
+    const { error } = await supabase!.rpc('request_return', { p: { ...f, orderNumber: num, phone: normalizeBdPhone(f.phone) } });
+    if (error) {
+      setState('idle');
+      setErr(error.message.includes('not found') ? 'We couldn’t find that order with this mobile number.' : error.message.includes('already') ? 'There is already an open request for this order.' : 'Couldn’t send. Please try again or message us on WhatsApp.');
+      return;
+    }
+    setState('sent');
+  };
+  if (state === 'sent') return <p role="status" className="not-prose mt-6 rounded-opt border border-success/40 bg-success/5 p-4 text-sm font-semibold">Request sent. We’ll contact you on WhatsApp with the next steps.</p>;
+  return (
+    <form onSubmit={(e) => void send(e)} noValidate className="not-prose mt-6 space-y-3 rounded-card border border-line p-5">
+      <h2 className="text-2xl">Request an exchange or return</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm font-bold">Order number<input className="field mt-1 uppercase" value={f.orderNumber} onChange={(e) => setF({ ...f, orderNumber: e.target.value })} placeholder="MS-1042" /></label>
+        <label className="block text-sm font-bold">Mobile used for the order<input className="field mt-1" type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="01XXXXXXXXX" /></label>
+        <label className="block text-sm font-bold">I want
+          <select className="field mt-1" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}><option value="exchange">An exchange</option><option value="refund">A refund</option></select>
+        </label>
+        <label className="block text-sm font-bold">Reason
+          <select className="field mt-1" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })}>
+            <option value="too-small">Too small</option><option value="too-large">Too large</option><option value="wrong-item">Wrong item</option>
+            <option value="print-fault">Print fault</option><option value="defect">Fabric or stitching fault</option><option value="changed-mind">Changed my mind</option>
+          </select>
+        </label>
+        {f.type === 'exchange' && <label className="block text-sm font-bold">New size (optional)<input className="field mt-1" value={f.newSize} onChange={(e) => setF({ ...f, newSize: e.target.value })} placeholder="L" /></label>}
+      </div>
+      {err && <p role="alert" className="text-sm font-semibold text-danger">{err}</p>}
+      <button className="btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send request'}</button>
+    </form>
+  );
+};
 
 const Page = ({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) => {
   useDocumentTitle(title);
@@ -100,16 +184,18 @@ export const DeliveryPage = () => (
       {DELIVERY_ZONES.map((z) => <li key={z.id}><strong>{z.label}:</strong> {taka(z.fee)}, usually {z.estimate}<Placeholder show={z.placeholder} /></li>)}
       <li><strong>Printed jerseys:</strong> allow {CUSTOMIZATION_PROCESSING.value} for printing<Placeholder show={CUSTOMIZATION_PROCESSING.placeholder} /></li>
     </ul>
-    <h2>How your order is confirmed</h2>
-    <p>After checkout you send your order to us on WhatsApp. We reply to confirm stock, delivery fee and the final total. Your order is confirmed only when we reply.</p>
+    {policy('delivery') ? <><h2>Details</h2><Paras text={policy('delivery')!.body} /></> : <>
+      <h2>How your order is confirmed</h2>
+      <p>After checkout you send your order to us on WhatsApp. We reply to confirm stock, delivery fee and the final total. Your order is confirmed only when we reply.</p>
+    </>}
   </Page>
 );
 
 export const ReturnsPage = () => (
   <Page eyebrow="Help" title="Returns & exchange">
-    <p>{RETURNS.summary}<Placeholder show={RETURNS.placeholder} /></p>
+    {policy('returns') ? <Paras text={policy('returns')!.body} /> : <p>{RETURNS.summary}<Placeholder show={RETURNS.placeholder} /></p>}
     <h2>How to request an exchange</h2>
-    <p>Message us on WhatsApp with your name, phone number and a photo of the item. We’ll explain the next steps.</p>
+    {supabase ? <ReturnForm /> : <p>Message us on WhatsApp with your name, phone number and a photo of the item. We’ll explain the next steps.</p>}
     <h2>Personalised jerseys</h2>
     <p>Jerseys printed with a name or number are made for you, so they can only be returned if there is a fault.</p>
   </Page>
@@ -138,7 +224,12 @@ export const FaqPage = () => (
   </Page>
 );
 
-export const AboutPage = () => (
+export const AboutPage = () => SHOP.site ? (
+  <Page eyebrow="Company" title={SHOP.site.about.title}>
+    <p className="font-display text-3xl font-extrabold uppercase leading-none">{STORE.tagline} <span className="text-link">{STORE.slogan}</span></p>
+    <Paras text={SHOP.site.about.body} />
+  </Page>
+) : (
   <Page eyebrow="Company" title="About Morise Sports">
     <p className="font-display text-3xl font-extrabold uppercase leading-none">{STORE.tagline} <span className="text-link">{STORE.slogan}</span></p>
     <p>Morise Sports brings football and cricket jerseys, custom name and number printing, sportswear and gear to fans across Bangladesh.</p>
@@ -150,6 +241,7 @@ export const ContactPage = () => {
   const wa = whatsappUrl('Hello Morise Sports!');
   return (
     <Page eyebrow="Company" title="Contact">
+      {SHOP.site?.contact.intro && <p>{SHOP.site.contact.intro}</p>}
       <ul>
         <li><strong>WhatsApp:</strong> {wa ? <><a href={wa} target="_blank" rel="noopener noreferrer">Chat with us</a>{WHATSAPP_IS_DEMO && <Placeholder label="Demo number" />}</> : <>number coming soon<Placeholder label="needs number" /></>}</li>
         <li><strong>Phone:</strong> {STORE.phone.value}<Placeholder show={STORE.phone.placeholder} label="Demo number" /></li>
@@ -158,11 +250,22 @@ export const ContactPage = () => {
         <li><strong>Hours:</strong> {STORE.hours.value}<Placeholder show={STORE.hours.placeholder} /></li>
       </ul>
       {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa not-prose mt-4 no-underline"><WhatsAppIcon /> Message us</a>}
+      {supabase && <ContactForm />}
     </Page>
   );
 };
 
-export const PrivacyPage = () => (
+const PolicyPage = ({ k }: { k: 'privacy' | 'terms' }) => {
+  const p = policy(k)!;
+  return (
+    <Page eyebrow="Legal" title={p.title}>
+      <Paras text={p.body} />
+      <p className="text-sm text-muted">Last updated {new Date(p.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+    </Page>
+  );
+};
+
+export const PrivacyPage = () => policy('privacy') ? <PolicyPage k="privacy" /> : (
   <Page eyebrow="Legal" title="Privacy">
     <p>This website does not have accounts and does not store your personal details on a server.</p>
     <ul>
@@ -174,7 +277,7 @@ export const PrivacyPage = () => (
   </Page>
 );
 
-export const TermsPage = () => (
+export const TermsPage = () => policy('terms') ? <PolicyPage k="terms" /> : (
   <Page eyebrow="Legal" title="Terms">
     <ul>
       <li>Prices are in Bangladeshi taka (BDT). The total is confirmed by Morise Sports before delivery.</li>

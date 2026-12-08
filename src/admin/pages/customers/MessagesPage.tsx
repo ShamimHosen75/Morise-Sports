@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, Sparkles } from 'lucide-react';
 import { whatsappUrl } from '../../../lib/whatsapp';
+import { useUi } from '../../../stores/ui';
 import { cn } from '../../../lib/format';
 import { adminApi, type InboxMessage } from '../../services';
 import { useAdminQuery, useMutate } from '../../hooks/useAdminQuery';
@@ -30,6 +31,14 @@ export const MessagesPage = () => {
   const rows = data?.filter((m) => filter === 'all' || (filter === 'unread' ? !m.read : !m.replied));
   const current = data?.find((m) => m.id === open);
   const aiOn = isConnected(integrations?.ai);
+  const [drafting, setDrafting] = useState(false);
+  const toast = useUi((s) => s.toast);
+  const draft = async (m: InboxMessage) => {
+    setDrafting(true);
+    try { setReply(await adminApi.ai.write('reply', `Customer ${m.name} asked about ${m.topic}: ${m.text}`)); }
+    catch (e) { toast({ text: e instanceof Error ? e.message : 'AI could not draft a reply.', tone: 'error' }); }
+    finally { setDrafting(false); }
+  };
 
   const select = (m: InboxMessage) => { setOpen(m.id); setReply(''); if (!m.read) void run(() => adminApi.messages.markRead(m.id)); };
   const send = () => {
@@ -74,7 +83,7 @@ export const MessagesPage = () => {
               <textarea id="reply" rows={5} className="a-input" value={reply} onChange={(e) => setReply(e.target.value)} />
               <div className="mt-3 flex flex-wrap gap-2">
                 <Btn variant="outline" onClick={() => setReply(SUGGEST[current.topic].replace('{size}', 'L'))}>Use a saved answer</Btn>
-                <Btn variant="outline" disabled={!aiOn} title={aiOn ? '' : 'Connect AI automation first'} onClick={() => setReply(SUGGEST[current.topic].replace('{size}', 'L'))}><Sparkles className="h-4 w-4" /> Draft with AI</Btn>
+                <Btn variant="outline" busy={drafting} disabled={!aiOn} title={aiOn ? '' : 'Connect AI automation first'} onClick={() => void draft(current)}><Sparkles className="h-4 w-4" /> Draft with AI</Btn>
                 <Btn variant="primary" className="ml-auto" disabled={!reply.trim() || !current.phone} onClick={send}><MessageCircle className="h-4 w-4" /> Send on WhatsApp</Btn>
               </div>
               <p className="a-help mt-2">Opens WhatsApp with your reply filled in. Drafts are always shown to you before sending.</p>

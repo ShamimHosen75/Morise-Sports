@@ -73,4 +73,14 @@ const live = (to: string) => {
   return true;
 };
 
-export const NAV = ALL_NAV.filter((n) => live(n.to)).map((n) => ('children' in n && n.children ? { ...n, children: n.children.filter((c) => live(c.to)) } : n));
+type NavItem = { label: string; to: string; children?: { label: string; to: string }[] };
+const build = (items: NavItem[]): NavItem[] =>
+  items.filter((n) => live(n.to)).map((n) => (n.children?.length ? { ...n, children: n.children.filter((c) => live(c.to)) } : { label: n.label, to: n.to }));
+
+export const NAV: NavItem[] = build(ALL_NAV);
+
+/** Re-checks collections and the menu after the catalogue or the admin's menu changes. */
+export const refreshCollections = (menu?: NavItem[]) => {
+  COLLECTIONS.splice(0, COLLECTIONS.length, ...ALL_COLLECTIONS.filter((c) => PRODUCTS.some(c.match)));
+  NAV.splice(0, NAV.length, ...build(menu ?? ALL_NAV));
+};
