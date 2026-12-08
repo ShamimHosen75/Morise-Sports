@@ -6,16 +6,18 @@ import type { Tone } from '../lib';
 
 /* ---------- Buttons ---------- */
 
+/** Full class names, so Tailwind keeps every variant in the build. */
+const VARIANT = { primary: 'a-btn-primary', dark: 'a-btn-dark', outline: 'a-btn-outline', ghost: 'a-btn-ghost', danger: 'a-btn-danger' } as const;
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'dark' | 'outline' | 'ghost' | 'danger'; busy?: boolean };
 export const Btn = ({ variant = 'dark', busy, className, children, disabled, ...rest }: BtnProps) => (
-  <button {...rest} disabled={disabled || busy} className={cn('a-btn', `a-btn-${variant}`, className)}>
+  <button {...rest} disabled={disabled || busy} className={cn('a-btn', VARIANT[variant], className)}>
     {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
     {children}
   </button>
 );
 
 export const BtnLink = ({ to, variant = 'outline', className, children }: { to: string; variant?: BtnProps['variant']; className?: string; children: ReactNode }) => (
-  <Link to={to} className={cn('a-btn', `a-btn-${variant}`, className)}>{children}</Link>
+  <Link to={to} className={cn('a-btn', VARIANT[variant], className)}>{children}</Link>
 );
 
 /* ---------- Page structure ---------- */
@@ -226,3 +228,24 @@ export const Facts = ({ items }: { items: [string, ReactNode][] }) => (
     ))}
   </dl>
 );
+
+/** A small in-page confirm dialog (no browser pop-ups). Escape or the backdrop cancels. */
+export const ConfirmDialog = ({ open, title, body, confirmLabel = 'Delete', busy, onConfirm, onCancel }: {
+  open: boolean; title: string; body?: ReactNode; confirmLabel?: string; busy?: boolean; onConfirm: () => void; onCancel: () => void;
+}) => {
+  const id = useId();
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-navy/50 p-4" onClick={onCancel}
+      onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby={id} className="w-full max-w-md rounded-panel border border-line bg-bg p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <h2 id={id} className="text-lg font-bold">{title}</h2>
+        {body && <div className="mt-2 text-[0.92em] text-muted">{body}</div>}
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <Btn variant="outline" type="button" onClick={onCancel} autoFocus>Cancel</Btn>
+          <Btn variant="danger" type="button" busy={busy} onClick={onConfirm}>{confirmLabel}</Btn>
+        </div>
+      </div>
+    </div>
+  );
+};

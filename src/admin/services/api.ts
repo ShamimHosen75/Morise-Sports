@@ -37,6 +37,8 @@ export interface AdminApi {
     get(id: string): Promise<AdminProduct | undefined>;
     update(id: string, patch: ProductPatch): Promise<AdminProduct>;
     create(p: Omit<AdminProduct, 'id'>): Promise<AdminProduct>;
+    /** Products added in the admin are removed; catalogue products are hidden from the admin list. */
+    remove(id: string): Promise<void>;
   };
   stock: { get(): Promise<StockMap>; set(productId: string, size: string, qty: number): Promise<void> };
   menu: { get(): Promise<MenuItem[]>; save(m: MenuItem[]): Promise<void> };

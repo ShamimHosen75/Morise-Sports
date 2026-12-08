@@ -110,3 +110,20 @@ describe('templates', () => {
     expect(fillTemplate('Hi {name}, {order} {x}', { name: 'Rafi', order: 'MS-1001' })).toBe('Hi Rafi, MS-1001 {x}');
   });
 });
+
+describe('product delete', () => {
+  it('hides a catalogue product and removes an admin-created one', async () => {
+    const before = await mockAdapter.products.list();
+    const target = before[0];
+    await mockAdapter.products.remove(target.id);
+    const after = await mockAdapter.products.list();
+    expect(after.length).toBe(before.length - 1);
+    expect(after.some((p) => p.id === target.id)).toBe(false);
+    expect((await mockAdapter.stock.get())[target.id]).toBeUndefined();
+
+    const { id: _omit, ...rest } = after[0];
+    const made = await mockAdapter.products.create({ ...rest, name: 'Temp' });
+    await mockAdapter.products.remove(made.id);
+    expect((await mockAdapter.products.list()).some((p) => p.id === made.id)).toBe(false);
+  });
+});

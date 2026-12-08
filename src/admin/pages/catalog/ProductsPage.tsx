@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useUi } from '../../../stores/ui';
 import { EDITION_LABEL, TEAMS, kitLabel } from '../../../data/catalog';
 import { taka } from '../../../lib/format';
 import { adminApi, type AdminProduct, type ProductStatus } from '../../services';
 import { LOW_STOCK } from '../../services/stats';
-import { useAdminQuery } from '../../hooks/useAdminQuery';
+import { useAdminQuery, useMutate } from '../../hooks/useAdminQuery';
 import { DataTable, type Column } from '../../components/DataTable';
-import { BtnLink, Card, FilterTabs, Notice, PageHeader, Pill, SearchBox } from '../../components/ui';
+import { BtnLink, Card, ConfirmDialog, FilterTabs, Notice, PageHeader, Pill, SearchBox } from '../../components/ui';
 
 export const ProductsPage = () => {
   const [params, setParams] = useSearchParams();
@@ -18,6 +19,15 @@ export const ProductsPage = () => {
   const [printable, setPrintable] = useState('all');
   const { data } = useAdminQuery(() => adminApi.products.list());
   const { data: stock } = useAdminQuery(() => adminApi.stock.get());
+  const { run, busy } = useMutate();
+  const toast = useUi((s) => s.toast);
+  const [toDelete, setToDelete] = useState<AdminProduct | null>(null);
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    await run(() => adminApi.products.remove(toDelete.id));
+    toast({ text: `${toDelete.name} deleted.` });
+    setToDelete(null);
+  };
 
   const leagues = useMemo(() => [...new Set(TEAMS.map((t) => t.league ?? (t.kind === 'nation' ? 'National teams' : 'Other')))].sort(), []);
   const rows = useMemo(() => {
@@ -33,6 +43,13 @@ export const ProductsPage = () => {
   const stockOf = (p: AdminProduct) => Object.values(stock?.[p.id] ?? {}).reduce((a, b) => a + b, 0);
   const lowOf = (p: AdminProduct) => Object.values(stock?.[p.id] ?? {}).filter((n) => n <= LOW_STOCK).length;
 
+  const RowActions = ({ p, compact }: { p: AdminProduct; compact?: boolean }) => (
+    <div className={compact ? 'mt-2 flex gap-2 md:hidden' : 'flex justify-end gap-1'}>
+      <Link to={`/admin/products/${p.id}`} className="a-btn a-btn-outline min-h-[34px] px-2.5" aria-label={`Edit ${p.name}`} title="Edit"><Pencil className="h-4 w-4" /><span className={compact ? 'sr-only' : 'hidden xl:inline'}>Edit</span></Link>
+      <button type="button" className="a-btn a-btn-outline min-h-[34px] px-2.5 text-danger" aria-label={`Delete ${p.name}`} title="Delete" onClick={() => setToDelete(p)}><Trash2 className="h-4 w-4" /><span className={compact ? 'sr-only' : 'hidden xl:inline'}>Delete</span></button>
+    </div>
+  );
+
   const columns: Column<AdminProduct>[] = [
     {
       key: 'name', header: 'Product', sort: (p) => p.name, cell: (p) => (
@@ -45,6 +62,7 @@ export const ProductsPage = () => {
               {p.customizable && <Pill tone="brand">Name & number</Pill>}
               {p.has3D && <Pill tone="info">3D</Pill>}
             </div>
+            <RowActions p={p} compact />
           </div>
         </div>
       ),
@@ -53,7 +71,10 @@ export const ProductsPage = () => {
     { key: 'league', header: 'League', hide: 'xl', sort: (p) => p.league ?? '', cell: (p) => <span className="text-[0.9em]">{p.league ?? '—'}</span> },
     { key: 'price', header: 'Price', align: 'right', sort: (p) => p.price, cell: (p) => <div><b>{taka(p.price)}</b>{p.priceToConfirm && <p><Pill tone="warn">To confirm</Pill></p>}</div> },
     { key: 'stock', header: 'Stock', align: 'right', hide: 'md', sort: stockOf, cell: (p) => <div><p className="font-semibold">{stockOf(p)}</p>{lowOf(p) > 0 && <p className="text-[0.78em] text-danger">{lowOf(p)} size{lowOf(p) > 1 ? 's' : ''} low</p>}</div> },
-    { key: 'status', header: 'Status', sort: (p) => p.status, cell: (p) => <Pill tone={p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : 'muted'}>{p.status === 'active' ? 'On the shop' : p.status === 'draft' ? 'Draft' : 'Hidden'}</Pill> },
+    { key: 'status', header: 'Status', hide: 'md', sort: (p) => p.status, cell: (p) => <Pill tone={p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : 'muted'}>{p.status === 'active' ? 'On the shop' : p.status === 'draft' ? 'Draft' : 'Hidden'}</Pill> },
+    {
+      key: 'actions', header: 'Actions', align: 'right', hide: 'md', cell: (p) => <RowActions p={p} />,
+    },
   ];
 
   const count = (s: ProductStatus | 'all') => (s === 'all' ? data?.length : data?.filter((p) => p.status === s).length) ?? 0;
@@ -82,6 +103,9 @@ export const ProductsPage = () => {
       <Card bodyClass="p-0">
         <DataTable rows={rows} columns={columns} rowKey={(p) => p.id} rowHref={(p) => `/admin/products/${p.id}`} caption="Products" empty="No products match." />
       </Card>
+      <ConfirmDialog open={Boolean(toDelete)} title={`Delete ${toDelete?.name ?? 'product'}?`} busy={busy} confirmLabel="Delete product"
+        body={<>It is removed from this list, the stock counts and the inventory. Past orders keep their details. Reset sample data in Settings brings sample products back.</>}
+        onCancel={() => setToDelete(null)} onConfirm={() => void confirmDelete()} />
     </>
   );
 };

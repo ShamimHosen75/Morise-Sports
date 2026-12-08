@@ -7,7 +7,7 @@ import type { Edition, KitType, Sleeve, Sport } from '../../../types';
 import { adminApi, type AdminProduct } from '../../services';
 import { useAdminQuery, useMutate } from '../../hooks/useAdminQuery';
 import { isConnected } from '../../components/integration';
-import { Btn, Card, Check, Empty, Loading, PageHeader, Pill, Select, SplitLayout, TextArea, TextInput } from '../../components/ui';
+import { Btn, Card, Check, ConfirmDialog, Empty, Loading, PageHeader, Pill, Select, SplitLayout, TextArea, TextInput } from '../../components/ui';
 
 const ADULT = ['S', 'M', 'L', 'XL', 'XXL'];
 const KIDS = ['4–5Y', '6–7Y', '8–9Y', '10–11Y', '12–13Y'];
@@ -29,6 +29,7 @@ export const ProductEditPage = () => {
   const { data: integrations } = useAdminQuery(() => adminApi.integrations.all());
   const [p, setP] = useState<Omit<AdminProduct, 'id'>>(blank);
   const [photoUrl, setPhotoUrl] = useState('');
+  const [askDelete, setAskDelete] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, busy } = useMutate();
 
@@ -78,8 +79,13 @@ export const ProductEditPage = () => {
         status={!isNew && <Pill tone={p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : 'muted'}>{p.status === 'active' ? 'On the shop' : p.status === 'draft' ? 'Draft' : 'Hidden'}</Pill>}
         actions={<>
           {!isNew && p.status === 'active' && !existing?.createdInAdmin && <a href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer" className="a-btn a-btn-outline">View on shop <ExternalLink className="h-3.5 w-3.5" /></a>}
+          {!isNew && <Btn type="button" variant="outline" className="text-danger" onClick={() => setAskDelete(true)}><Trash2 className="h-4 w-4" /> Delete</Btn>}
           <Btn busy={busy}>{isNew ? 'Add product' : 'Save'}</Btn>
         </>} />
+      <ConfirmDialog open={askDelete} title={`Delete ${p.name || 'this product'}?`} busy={busy} confirmLabel="Delete product"
+        body={<>It is removed from the product list, the stock counts and the inventory. Past orders keep their details.</>}
+        onCancel={() => setAskDelete(false)}
+        onConfirm={() => void (async () => { await run(() => adminApi.products.remove(id!)); toast({ text: `${p.name} deleted.` }); navigate('/admin/products', { replace: true }); })()} />
       <SplitLayout
         main={<>
           <Card title="Basics">

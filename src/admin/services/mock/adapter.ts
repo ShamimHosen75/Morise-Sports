@@ -39,7 +39,8 @@ const fromCatalog = (): AdminProduct[] =>
 const products = (): AdminProduct[] => {
   const overrides = load<Record<string, ProductPatch>>('productOverrides', () => ({}));
   const created = load<AdminProduct[]>('productsCreated', () => []);
-  return [...created, ...fromCatalog().map((p) => ({ ...p, ...overrides[p.id] }))];
+  const deleted = new Set(load<string[]>('productsDeleted', () => []));
+  return [...created, ...fromCatalog().map((p) => ({ ...p, ...overrides[p.id] }))].filter((p) => !deleted.has(p.id));
 };
 
 const updateOrder = (id: string, fn: (o: AdminOrder) => void): AdminOrder => {
@@ -139,6 +140,15 @@ export const mockAdapter: AdminApi = {
       stock[item.id] = Object.fromEntries(item.sizes.map((s) => [s.label, 0]));
       save('stock', stock);
       return wait(item);
+    },
+    remove: async (id) => {
+      const created = load<AdminProduct[]>('productsCreated', () => []);
+      if (created.some((p) => p.id === id)) save('productsCreated', created.filter((p) => p.id !== id));
+      else save('productsDeleted', [...new Set([...load<string[]>('productsDeleted', () => []), id])]);
+      const stock = load<StockMap>('stock', () => seedStock());
+      delete stock[id];
+      save('stock', stock);
+      await wait(undefined);
     },
   },
   stock: {
